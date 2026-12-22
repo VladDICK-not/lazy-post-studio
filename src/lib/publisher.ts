@@ -2,17 +2,18 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { Post, Channel } from '@/lib/types';
 import { publishToTelegram } from '@/lib/telegram';
 import { publishToThreads } from '@/lib/threads';
-import { formatForTelegram, formatForThreads } from '@/lib/text-helpers';
+import {
+  escapeHtml,
+  formatForTelegram,
+  formatForTelegramRichHtml,
+  formatForThreads,
+} from '@/lib/text-helpers';
 
 export interface PublishResult {
   allSuccess: boolean;
   errors: string[];
   tgMessageId?: string;
   threadsPostId?: string;
-}
-
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export async function executePostPublish(
@@ -23,13 +24,16 @@ export async function executePostPublish(
     ? `<b>${escapeHtml(post.title.trim())}</b>\n\n`
     : '';
   const tgHtml = titleFormattedTg + formatForTelegram(post.content_html);
+  const tgRichHtml = formatForTelegramRichHtml(
+    post.title,
+    post.content_html,
+    Boolean(post.media_url?.trim())
+  );
 
-  const titleFormattedThreads = post.title?.trim()
-    ? `${post.title.trim()}\n\n`
-    : '';
+  // Threads does not have separate post titles
   const threadsText = post.threads_custom_text?.trim()
     ? post.threads_custom_text.trim()
-    : titleFormattedThreads + formatForThreads(post.content_html);
+    : formatForThreads(post.content_html);
 
   const errors: string[] = [];
   let tgMessageId: string | undefined;
@@ -56,6 +60,7 @@ export async function executePostPublish(
 
         const res = await publishToTelegram({
           htmlContent: tgHtml,
+          richHtml: tgRichHtml,
           mediaUrl: post.media_url,
           botToken,
           channelId,
@@ -89,6 +94,7 @@ export async function executePostPublish(
     if (post.publish_to_telegram) {
       const res = await publishToTelegram({
         htmlContent: tgHtml,
+        richHtml: tgRichHtml,
         mediaUrl: post.media_url,
       });
       if (res.success) {

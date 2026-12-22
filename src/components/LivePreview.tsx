@@ -2,17 +2,17 @@
 
 import React, { useState } from 'react';
 import { Send, AtSign, Heart, MessageCircle, Repeat2, Share, AlertTriangle } from 'lucide-react';
-import { formatForTelegram, formatForThreads, getCharacterCount } from '@/lib/text-helpers';
+import {
+  formatForTelegramRichHtml,
+  formatForThreads,
+  getCharacterCount,
+} from '@/lib/text-helpers';
 
 interface LivePreviewProps {
   title: string;
   contentHtml: string;
   threadsCustomText?: string;
   mediaUrl?: string | null;
-}
-
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export function LivePreview({
@@ -23,17 +23,11 @@ export function LivePreview({
 }: LivePreviewProps) {
   const [platform, setPlatform] = useState<'telegram' | 'threads'>('telegram');
 
-  const titleFormattedTg = title?.trim()
-    ? `<b>${escapeHtml(title.trim())}</b>\n\n`
-    : '';
-  const tgHtml = titleFormattedTg + formatForTelegram(contentHtml);
+  const tgRichHtml = formatForTelegramRichHtml(title, contentHtml, false);
 
-  const titleFormattedThreads = title?.trim()
-    ? `${title.trim()}\n\n`
-    : '';
   const threadsText = threadsCustomText?.trim()
     ? threadsCustomText.trim()
-    : titleFormattedThreads + formatForThreads(contentHtml);
+    : formatForThreads(contentHtml);
 
   const threadsCharCount = getCharacterCount(threadsText);
   const isOverThreadsLimit = threadsCharCount > 500;
@@ -103,10 +97,10 @@ export function LivePreview({
             )}
 
             {/* Content Body */}
-            {tgHtml ? (
+            {tgRichHtml ? (
               <div
-                className="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-2 whitespace-pre-wrap break-words"
-                dangerouslySetInnerHTML={{ __html: tgHtml }}
+                className="tg-preview text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed break-words"
+                dangerouslySetInnerHTML={{ __html: tgRichHtml }}
               />
             ) : (
               <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">

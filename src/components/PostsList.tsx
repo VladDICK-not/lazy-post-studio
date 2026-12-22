@@ -209,7 +209,7 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
               >
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <h3 className="text-xs font-bold text-zinc-900 dark:text-white line-clamp-1 flex-1">
-                    {post.title}
+                    {post.title || post.content_plain?.slice(0, 60) || 'Без заголовка'}
                   </h3>
 
                   {/* Status Badge */}

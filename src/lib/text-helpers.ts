@@ -2,9 +2,59 @@
  * Helpers for formatting text for Telegram and Threads.
  */
 
+export function escapeHtml(str: string): string {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * Converts rich HTML from TipTap into Telegram Bot API 10.1+ Rich Message HTML.
+ * Supports: h1-h6, p, br, b, strong, i, em, u, s, strike, del, a[href], code, pre,
+ * ul, ol, li, blockquote (incl. expandable), span.tg-spoiler, hr, img[src="tg://..."].
+ */
+export function formatForTelegramRichHtml(
+  title: string,
+  html: string,
+  includeCoverMedia = false
+): string {
+  const parts: string[] = [];
+
+  if (includeCoverMedia) {
+    parts.push('<img src="tg://photo?id=cover">');
+  }
+
+  if (title?.trim()) {
+    parts.push(`<h1>${escapeHtml(title.trim())}</h1>`);
+  }
+
+  if (html) {
+    let body = html;
+
+    // Normalize spoiler spans so only class="tg-spoiler" is kept
+    body = body.replace(
+      /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>/gi,
+      '<span class="tg-spoiler">'
+    );
+
+    // Strip any unsupported tags while preserving allowed Telegram Rich Message tags
+    body = body.replace(
+      /<(?!\/?(h[1-6]|p|br|b|strong|i|em|u|ins|s|strike|del|a|code|pre|ul|ol|li|blockquote|hr)\b|span\s+class="tg-spoiler"|\/span\b|img\s+src="tg:\/\/)[^>]+>/gi,
+      ''
+    );
+
+    // Drop trailing empty paragraphs emitted by TipTap
+    body = body.replace(/(<p[^>]*>\s*(?:<br\s*\/?>)?\s*<\/p>\s*)+$/gi, '').trim();
+
+    if (body) {
+      parts.push(body);
+    }
+  }
+
+  return parts.join('\n').trim();
+}
+
 /**
  * Converts rich HTML from TipTap into Telegram Bot API compatible HTML format.
- * Telegram supports: <b>, <strong>, <i>, <em>, <u>, <s>, <a href="...">, <code>, <pre>, <blockquote>
+ * Telegram supports: <b>, <strong>, <i>, <em>, <u>, <s>, <a href="...">, <code>, <pre>, <blockquote>, <span class="tg-spoiler">
  */
 export function formatForTelegram(html: string): string {
   if (!html) return '';
@@ -13,6 +63,9 @@ export function formatForTelegram(html: string): string {
 
   // Handle headers: wrap content in <b> and append newlines
   text = text.replace(/<h[1-6][^>]*>(.*?)<\/h[1-6]>/gi, '<b>$1</b>\n\n');
+
+  // Handle horizontal rules
+  text = text.replace(/<hr\s*[\/]?>/gi, '\n———\n');
 
   // Handle blockquotes
   text = text.replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, '<blockquote>$1</blockquote>\n\n');
@@ -26,9 +79,18 @@ export function formatForTelegram(html: string): string {
   text = text.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
   text = text.replace(/<br\s*[\/]?>/gi, '\n');
 
-  // Preserve supported tags: <b>, <i>, <u>, <s>, <a>, <code>, <pre>, <blockquote>
+  // Normalize spoiler spans
+  text = text.replace(
+    /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>/gi,
+    '<span class="tg-spoiler">'
+  );
+
+  // Preserve supported tags: <b>, <i>, <u>, <s>, <a>, <code>, <pre>, <blockquote>, <span class="tg-spoiler">
   // Clean other unsupported HTML tags
-  text = text.replace(/<(?!\/?(b|strong|i|em|u|ins|s|strike|del|a\s|code|pre|blockquote)\b)[^>]+>/gi, '');
+  text = text.replace(
+    /<(?!\/?(b|strong|i|em|u|ins|s|strike|del|a\s|\/a|code|pre|blockquote)\b|span\s+class="tg-spoiler"|\/span\b)[^>]+>/gi,
+    ''
+  );
 
   // Normalize multiple newlines (at most 2 consecutive newlines)
   text = text.replace(/\n{3,}/g, '\n\n').trim();
@@ -50,6 +112,14 @@ export function formatForThreads(html: string): string {
     const cleanAnchor = anchorText.replace(/<[^>]+>/g, '').trim();
     if (!cleanAnchor || cleanAnchor === href) return href;
     return `${cleanAnchor} (${href})`;
+  });
+
+  // Handle headings, horizontal rules, and blockquotes
+  text = text.replace(/<h[1-6][^>]*>(.*?)<\/h[1-6]>/gi, '$1\n\n');
+  text = text.replace(/<hr\s*[\/]?>/gi, '\n———\n');
+  text = text.replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, quoteInner) => {
+    const cleaned = quoteInner.replace(/<[^>]+>/g, '').trim();
+    return cleaned ? `«${cleaned}»\n\n` : '';
   });
 
   // Handle list items

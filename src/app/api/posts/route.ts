@@ -50,10 +50,14 @@ export async function POST(req: NextRequest) {
       publish_now,
     } = body;
 
-    if (!title || !content_html) {
-      return NextResponse.json({ error: 'Заголовок и текст обязательны' }, { status: 400 });
+    if (!content_html) {
+      return NextResponse.json({ error: 'Текст новости обязателен' }, { status: 400 });
+    }
+    if (publish_to_telegram && !title?.trim()) {
+      return NextResponse.json({ error: 'Заголовок обязателен для публикации в Telegram' }, { status: 400 });
     }
 
+    const normalizedTitle = title?.trim() || '';
     const supabase = getServiceSupabase();
 
     if (publish_now) {
@@ -61,7 +65,7 @@ export async function POST(req: NextRequest) {
       const { data: post, error: insertError } = await supabase
         .from('posts')
         .insert({
-          title,
+          title: normalizedTitle,
           content_html,
           content_plain,
           threads_custom_text: threads_custom_text || null,
@@ -119,7 +123,7 @@ export async function POST(req: NextRequest) {
       const { data: post, error: insertError } = await supabase
         .from('posts')
         .insert({
-          title,
+          title: normalizedTitle,
           content_html,
           content_plain,
           threads_custom_text: threads_custom_text || null,

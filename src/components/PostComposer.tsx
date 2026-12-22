@@ -196,16 +196,14 @@ export function PostComposer({
     setScheduledAt(d.toISOString());
   };
 
-  const handleSubmit = async (publishNow: boolean = false) => {
-    if (!title.trim()) {
-      setErrorMsg('Пожалуйста, укажите заголовок новости');
-      return;
-    }
-    if (!contentHtml.trim() || contentHtml === '<p></p>') {
-      setErrorMsg('Пожалуйста, введите текст новости');
-      return;
-    }
+  const isTelegramSelected =
+    channels.length > 0
+      ? channels.some(
+          (c) => selectedChannelIds.includes(c.id) && c.platform === 'telegram'
+        )
+      : publishToTelegram;
 
+  const handleSubmit = async (publishNow: boolean = false) => {
     const hasSelectedChannels =
       channels.length > 0
         ? selectedChannelIds.length > 0
@@ -216,9 +214,6 @@ export function PostComposer({
       return;
     }
 
-    setIsSubmitting(true);
-    setErrorMsg(null);
-
     const selectedChannels = channels.filter((c) => selectedChannelIds.includes(c.id));
     const willPublishTelegram =
       channels.length > 0
@@ -228,6 +223,18 @@ export function PostComposer({
       channels.length > 0
         ? selectedChannels.some((c) => c.platform === 'threads')
         : publishToThreads;
+
+    if (willPublishTelegram && !title.trim()) {
+      setErrorMsg('Пожалуйста, укажите заголовок новости для Telegram');
+      return;
+    }
+    if (!contentHtml.trim() || contentHtml === '<p></p>') {
+      setErrorMsg('Пожалуйста, введите текст новости');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMsg(null);
 
     try {
       const payload = {
@@ -356,7 +363,8 @@ export function PostComposer({
         {/* Title Input */}
         <div>
           <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-            Заголовок новости <span className="text-sky-500">*</span>
+            Заголовок новости (для Telegram){' '}
+            {isTelegramSelected && <span className="text-sky-500">*</span>}
           </label>
           <input
             type="text"
@@ -368,6 +376,9 @@ export function PostComposer({
             placeholder="Короткий и емкий заголовок..."
             className="w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/10 transition-all shadow-2xs"
           />
+          <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
+            В Threads заголовки не отображаются и не отправляются
+          </p>
         </div>
 
         {/* TipTap Visual Editor */}
