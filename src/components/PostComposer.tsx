@@ -329,12 +329,12 @@ export function PostComposer({
   return (
     <div
       onKeyDown={handleComposerKeyDown}
-      className="surface-card rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150"
+      className="px-5 py-6 lg:px-10 lg:py-8 max-w-3xl mx-auto"
     >
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-6">
+      <div className="flex items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
-            Новая публикация
+          <h2 className="text-base font-semibold text-[#171717] dark:text-[#ededed]">
+            {editingPost ? 'Редактирование публикации' : 'Новая публикация'}
           </h2>
           <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
             Текст, медиа, каналы и время выхода
@@ -348,7 +348,7 @@ export function PostComposer({
             className="h-8 flex items-center gap-2 px-3 rounded-[8px] text-xs font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150 cursor-pointer"
             title="Очистить поля"
           >
-            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Очистить</span>
           </button>
         )}
@@ -395,7 +395,7 @@ export function PostComposer({
         </div>
       )}
 
-      <div className="space-y-5">
+      <div className="space-y-6">
         {/* Title Input */}
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
@@ -428,8 +428,8 @@ export function PostComposer({
                   aria-pressed={titleLevel === id}
                   className={`w-7 h-7 flex items-center justify-center rounded-[6px] transition-colors duration-150 cursor-pointer ${
                     titleLevel === id
-                      ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
-                      : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
+                      ? 'bg-[#0284c7]/15 text-[#0284c7] dark:bg-[#0ea5e9]/20 dark:text-[#38bdf8]'
+                      : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
                   }`}
                 >
                   <Icon className="w-4 h-4" strokeWidth={1.5} />
@@ -446,17 +446,17 @@ export function PostComposer({
               notifyPreview({ t: e.target.value });
             }}
             placeholder="Заголовок новости"
-            className={`w-full px-4 py-2 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150 ${
+            className={`w-full px-0 py-2 bg-transparent border-0 border-b border-black/[0.12] dark:border-white/[0.12] text-[#171717] dark:text-[#ededed] placeholder-[#a1a1aa] dark:placeholder-[#52525b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150 ${
               titleLevel === 'h1'
-                ? 'text-base font-semibold'
+                ? 'text-xl font-semibold'
                 : titleLevel === 'h2'
-                ? 'text-sm font-semibold'
+                ? 'text-lg font-semibold'
                 : titleLevel === 'h3'
-                ? 'text-xs font-semibold'
+                ? 'text-base font-semibold'
                 : 'text-sm font-medium'
             }`}
           />
-          <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
+          <p className="text-xs text-[#737373] dark:text-[#85858b] mt-2">
             В Threads заголовки не отображаются и не отправляются
           </p>
         </div>
@@ -525,7 +525,7 @@ export function PostComposer({
         )}
 
         {/* Media / Image Attachment */}
-        <div className="rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] p-4">
+        <div className="pt-6 border-t border-black/[0.08] dark:border-white/[0.08]">
           <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-3">
             Изображение
           </label>
@@ -621,23 +621,32 @@ export function PostComposer({
                     onClick={() => toggleChannel(ch.id)}
                     className={`h-11 flex items-center gap-3 px-3 rounded-[8px] border text-left transition-colors duration-150 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#f4f4f5] dark:bg-[#232325] border-[#0284c7]/50 dark:border-[#0ea5e9]/50 text-[#171717] dark:text-[#ededed]'
+                        ? ch.platform === 'telegram'
+                          ? 'bg-[#0284c7]/[0.07] dark:bg-[#0ea5e9]/[0.1] border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
+                          : 'bg-[#171717]/[0.05] dark:bg-white/[0.08] border-[#171717] dark:border-[#ededed] text-[#171717] dark:text-[#ededed]'
                         : 'bg-[#fafafa] dark:bg-[#141415] border-black/[0.08] dark:border-white/[0.08] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
                     }`}
                   >
                     <div
                       className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-[#0284c7] dark:bg-[#0ea5e9] border-[#0284c7] dark:border-[#0ea5e9] text-white'
+                          ? ch.platform === 'telegram'
+                            ? 'bg-[#0284c7] dark:bg-[#0ea5e9] border-[#0284c7] dark:border-[#0ea5e9] text-white'
+                            : 'bg-[#171717] dark:bg-[#ededed] border-[#171717] dark:border-[#ededed] text-white dark:text-[#141415]'
                           : 'border-black/[0.16] dark:border-white/[0.16] bg-white dark:bg-[#19191b]'
                       }`}
                     >
-                      {isSelected && <Check className="w-3 h-3" strokeWidth={2} />}
+                      {isSelected && <Check className="w-3 h-3" strokeWidth={2.25} />}
                     </div>
 
                     <div className="flex items-center gap-2 min-w-0">
                       {ch.platform === 'telegram' ? (
-                        <Send className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                        <Send
+                          className={`w-4 h-4 shrink-0 ${
+                            isSelected ? 'text-[#0284c7] dark:text-[#38bdf8]' : ''
+                          }`}
+                          strokeWidth={1.5}
+                        />
                       ) : (
                         <AtSign className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                       )}
@@ -710,15 +719,15 @@ export function PostComposer({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit(false)}
-            className="flex-1 h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415] font-medium text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
+            className="flex-1 h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#0ea5e9] dark:hover:bg-[#38bdf8] text-white dark:text-[#08121a] font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
             ) : (
-              <Calendar className="w-4 h-4" strokeWidth={1.5} />
+              <Calendar className="w-4 h-4" strokeWidth={1.75} />
             )}
             <span>{editingPost ? 'Сохранить изменения' : 'Запланировать'}</span>
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono bg-white/15 dark:bg-black/10 leading-none">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono bg-white/20 dark:bg-black/15 leading-none">
               ⌘↵
             </kbd>
           </button>

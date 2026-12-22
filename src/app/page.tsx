@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<'preview' | 'queue'>('preview');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   // Live preview state synced with composer
@@ -166,9 +167,16 @@ export default function DashboardPage() {
   const activeThreadsChannel = channels.find(
     (c) => c.platform === 'threads' && c.is_active
   );
+  const tgCount = channels.filter((c) => c.platform === 'telegram').length;
+  const thCount = channels.filter((c) => c.platform === 'threads').length;
+  const scheduledCount = posts.filter(
+    (p) => p.status === 'scheduled' || p.status === 'publishing'
+  ).length;
+  const hasPublishing = posts.some((p) => p.status === 'publishing');
+  const failedCount = posts.filter((p) => p.status === 'failed').length;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#141415] text-[#171717] dark:text-[#ededed] flex flex-col selection:bg-sky-500/20 selection:text-sky-600 transition-colors duration-150">
+    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#111113] text-[#171717] dark:text-[#ededed] flex flex-col selection:bg-sky-500/20 selection:text-sky-600 transition-colors duration-150">
       {/* Show login modal if unauthenticated */}
       {!isAuthenticated && (
         <LoginModal
@@ -189,20 +197,33 @@ export default function DashboardPage() {
       />
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa]/90 dark:bg-[#141415]/90 backdrop-blur-md px-4 lg:px-8 h-16 flex items-center transition-colors duration-150">
-        <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-14 border-b border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md px-4 lg:px-6 flex items-center transition-colors duration-150">
+        <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-[8px] bg-[#171717] dark:bg-[#ededed] flex items-center justify-center text-[#fafafa] dark:text-[#141415] shrink-0">
-              <Layers className="w-4 h-4" strokeWidth={1.5} />
+            <div className="w-8 h-8 rounded-[8px] bg-[#0284c7] dark:bg-[#0ea5e9] flex items-center justify-center text-white shrink-0">
+              <Layers className="w-4 h-4" strokeWidth={1.75} />
             </div>
-            <div className="min-w-0">
-              <h1 className="text-sm font-medium text-[#171717] dark:text-[#ededed] leading-5 truncate">
-                Lazy-Post Studio
-              </h1>
-              <p className="text-xs text-[#737373] dark:text-[#85858b] leading-4 truncate hidden sm:block">
-                Редактор и отложенная публикация в Telegram и Threads
-              </p>
-            </div>
+            <h1 className="text-sm font-semibold text-[#171717] dark:text-[#ededed] whitespace-nowrap">
+              Lazy-Post Studio
+            </h1>
+
+            <div className="hidden md:block w-px h-4 bg-black/[0.08] dark:bg-white/[0.08]" />
+
+            <button
+              type="button"
+              onClick={() => setIsChannelsModalOpen(true)}
+              className="hidden md:flex items-center gap-3 text-xs text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
+              title="Управление каналами"
+            >
+              <span className="flex items-center gap-1.5 font-mono tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7] dark:bg-[#0ea5e9]" />
+                TG · {tgCount}
+              </span>
+              <span className="flex items-center gap-1.5 font-mono tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#171717] dark:bg-[#ededed]" />
+                Threads · {thCount}
+              </span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -210,10 +231,10 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setIsChannelsModalOpen(true)}
-              className="h-9 flex items-center gap-2 px-3 rounded-[8px] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] text-xs font-medium transition-colors duration-150 cursor-pointer"
+              className="h-8 flex items-center gap-2 px-3 rounded-[8px] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] text-xs font-medium transition-colors duration-150 cursor-pointer"
               title="Управление каналами и ключами"
             >
-              <Settings2 className="w-4 h-4 text-[#525252] dark:text-[#a1a1a6]" strokeWidth={1.5} />
+              <Settings2 className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" strokeWidth={1.75} />
               <span>Каналы</span>
               <span className="font-mono tabular-nums text-[#737373] dark:text-[#85858b]">
                 {channels.length}
@@ -224,7 +245,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="h-9 w-9 flex items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-white hover:bg-[#f4f4f5] dark:bg-[#19191b] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
+              className="h-8 w-8 flex items-center justify-center rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-white hover:bg-[#f4f4f5] dark:bg-[#19191b] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
               title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
               aria-label={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
             >
@@ -240,10 +261,10 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="h-9 flex items-center gap-2 px-3 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-white hover:bg-[#f4f4f5] dark:bg-[#19191b] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] text-xs font-medium transition-colors duration-150 cursor-pointer"
+                className="h-8 flex items-center gap-1.5 px-3 rounded-[8px] border border-black/[0.08] dark:border-white/[0.08] bg-white hover:bg-[#f4f4f5] dark:bg-[#19191b] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] text-xs font-medium transition-colors duration-150 cursor-pointer"
                 title="Выйти"
               >
-                <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Выйти</span>
               </button>
             )}
@@ -251,53 +272,101 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Post Composer (7 cols) */}
-          <div className="lg:col-span-7">
-            <PostComposer
-              channels={channels}
-              editingPost={editingPost}
-              onCancelEdit={() => setEditingPost(null)}
-              onManageChannels={() => setIsChannelsModalOpen(true)}
-              onPostCreated={() => {
-                setEditingPost(null);
-                fetchPosts();
-              }}
-              onPreviewChange={setPreviewData}
-            />
+      {/* Main Split Workbench */}
+      <main className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+        {/* Left Pane: Editorial Composer Canvas */}
+        <section className="flex-1 min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08]">
+          <PostComposer
+            channels={channels}
+            editingPost={editingPost}
+            onCancelEdit={() => setEditingPost(null)}
+            onManageChannels={() => setIsChannelsModalOpen(true)}
+            onPostCreated={() => {
+              setEditingPost(null);
+              setInspectorTab('queue');
+              fetchPosts();
+            }}
+            onPreviewChange={setPreviewData}
+          />
+        </section>
+
+        {/* Right Pane: Sticky Inspector (Preview / Queue) */}
+        <aside className="w-full lg:w-[440px] xl:w-[480px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] flex flex-col">
+          {/* Inspector Tabs */}
+          <div
+            role="tablist"
+            aria-label="Панель инспектора"
+            className="border-b border-black/[0.08] dark:border-white/[0.08] px-5 pt-3 flex items-center gap-6 bg-[#f6f7f9] dark:bg-[#111113] shrink-0"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === 'preview'}
+              onClick={() => setInspectorTab('preview')}
+              className={`pb-3 text-xs font-medium border-b-2 transition-colors duration-150 cursor-pointer ${
+                inspectorTab === 'preview'
+                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
+                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+              }`}
+            >
+              Предпросмотр
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === 'queue'}
+              onClick={() => setInspectorTab('queue')}
+              className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
+                inspectorTab === 'queue'
+                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
+                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+              }`}
+            >
+              <span>Очередь</span>
+              <span className="font-mono tabular-nums text-[#737373] dark:text-[#85858b]">
+                {scheduledCount}
+              </span>
+              {(hasPublishing || failedCount > 0 || scheduledCount > 0) && (
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    hasPublishing
+                      ? 'bg-[#f59e0b]'
+                      : failedCount > 0
+                      ? 'bg-[#ef4444]'
+                      : 'bg-[#0284c7] dark:bg-[#0ea5e9]'
+                  }`}
+                />
+              )}
+            </button>
           </div>
 
-          {/* Right Column: Live Preview & Posts Queue (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            <LivePreview
-              title={previewData.title}
-              titleLevel={previewData.titleLevel}
-              contentHtml={previewData.contentHtml}
-              threadsCustomText={previewData.threadsCustomText}
-              mediaUrl={previewData.mediaUrl}
-              telegramChannelName={activeTelegramChannel?.name}
-              threadsChannelName={activeThreadsChannel?.name}
-            />
-
-            <PostsList
-              posts={posts}
-              isLoading={isLoadingPosts}
-              onRefresh={fetchPosts}
-              onEditPost={(post) => {
-                setEditingPost(post);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
+          {/* Scrollable Inspector Body */}
+          <div className="flex-1 overflow-y-auto p-5">
+            {inspectorTab === 'preview' ? (
+              <LivePreview
+                title={previewData.title}
+                titleLevel={previewData.titleLevel}
+                contentHtml={previewData.contentHtml}
+                threadsCustomText={previewData.threadsCustomText}
+                mediaUrl={previewData.mediaUrl}
+                telegramChannelName={activeTelegramChannel?.name}
+                threadsChannelName={activeThreadsChannel?.name}
+              />
+            ) : (
+              <PostsList
+                posts={posts}
+                isLoading={isLoadingPosts}
+                onRefresh={fetchPosts}
+                onEditPost={(post) => {
+                  setEditingPost(post);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
           </div>
-        </div>
+        </aside>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-black/[0.08] dark:border-white/[0.08] py-4 px-6 text-center text-xs text-[#737373] dark:text-[#85858b] transition-colors duration-150">
-        <p>Lazy-Post Studio</p>
-      </footer>
     </div>
   );
 }
