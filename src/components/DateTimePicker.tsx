@@ -30,6 +30,21 @@ const MONTHS_RU = [
   'Декабрь',
 ];
 
+const MONTHS_RU_GENITIVE = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+
 const DAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePickerProps) {
@@ -136,7 +151,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
       const d = value ? new Date(value) : new Date();
       const valid = isNaN(d.getTime()) ? new Date() : d;
       const day = valid.getDate();
-      const monthName = MONTHS_RU[valid.getMonth()].toLowerCase();
+      const monthName = MONTHS_RU_GENITIVE[valid.getMonth()];
       const year = valid.getFullYear();
       const h = valid.getHours().toString().padStart(2, '0');
       const m = valid.getMinutes().toString().padStart(2, '0');
@@ -159,23 +174,23 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Compact Single-line Trigger Button */}
+      {/* Single-line Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full h-9 flex items-center justify-between px-3 rounded-[8px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] transition-colors duration-150 text-left cursor-pointer focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
+        className="w-full h-10 flex items-center justify-between px-3 rounded-[8px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] transition-colors duration-150 text-left cursor-pointer focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <CalendarIcon className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8] shrink-0" strokeWidth={1.75} />
+          <CalendarIcon className="w-4 h-4 text-[#0284c7] dark:text-[#38bdf8] shrink-0" strokeWidth={1.75} />
           <span className="text-xs font-medium font-mono tabular-nums truncate">
             {formatDisplay()}
           </span>
         </div>
-        <Clock className="w-3.5 h-3.5 text-[#737373] dark:text-[#85858b] shrink-0" strokeWidth={1.5} />
+        <Clock className="w-4 h-4 text-[#737373] dark:text-[#85858b] shrink-0" strokeWidth={1.5} />
       </button>
 
       {/* Quick Presets */}
-      <div className="grid grid-cols-4 gap-1.5 mt-1.5">
+      <div className="grid grid-cols-4 gap-1.5 mt-2">
         {[
           { label: '+30м', minutes: 30 },
           { label: '+1ч', minutes: 60 },
@@ -186,7 +201,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
             key={preset.label}
             type="button"
             onClick={() => onQuickPreset(preset.minutes, preset.hour)}
-            className="h-7 text-[11px] px-1.5 rounded-[6px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 font-medium cursor-pointer whitespace-nowrap truncate"
+            className="h-8 text-[11px] px-1.5 rounded-[7px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 font-medium cursor-pointer whitespace-nowrap truncate"
           >
             {preset.label}
           </button>

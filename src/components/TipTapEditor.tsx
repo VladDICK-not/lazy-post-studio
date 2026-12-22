@@ -88,7 +88,7 @@ export function TipTapEditor({
     editorProps: {
       attributes: {
         class:
-          'focus:outline-none p-3 min-h-[120px] text-[#171717] dark:text-[#ededed] text-sm leading-relaxed',
+          'focus:outline-none p-4 min-h-[160px] text-[#171717] dark:text-[#ededed] text-sm leading-relaxed',
       },
     },
     onUpdate: ({ editor }) => {
@@ -135,39 +135,72 @@ export function TipTapEditor({
   const charCount = plainText.length;
   const wordCount = plainText ? plainText.split(/\s+/).length : 0;
 
+  const headingIndex = editor.isActive('heading', { level: 2 })
+    ? 1
+    : editor.isActive('heading', { level: 3 })
+    ? 2
+    : editor.isActive('paragraph')
+    ? 0
+    : -1;
+
   return (
     <div className="flex-1 flex flex-col min-h-0 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
       {/* Editor Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 p-1.5 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] shrink-0">
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().setParagraph().run()}
-          className={btnClass(editor.isActive('paragraph'))}
-          aria-pressed={editor.isActive('paragraph')}
-          title="Обычный текст"
+      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] shrink-0">
+        <div
+          className="relative grid grid-cols-3 p-0.5 rounded-[7px] bg-black/[0.05] dark:bg-white/[0.05]"
+          role="group"
+          aria-label="Стиль абзаца"
         >
-          <Type className="w-4 h-4" strokeWidth={1.5} />
-        </button>
+          {headingIndex >= 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-[5px] bg-white dark:bg-[#323236] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translateX(${headingIndex * 100}%)` }}
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().setParagraph().run()}
+            className={`relative z-10 w-8 h-8 flex items-center justify-center rounded-[5px] transition-colors duration-200 cursor-pointer ${
+              headingIndex === 0
+                ? 'text-[#171717] dark:text-[#ededed]'
+                : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+            }`}
+            aria-pressed={headingIndex === 0}
+            title="Обычный текст"
+          >
+            <Type className="w-4 h-4" strokeWidth={1.5} />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={btnClass(editor.isActive('heading', { level: 2 }))}
-          aria-pressed={editor.isActive('heading', { level: 2 })}
-          title="Подзаголовок H2"
-        >
-          <Heading2 className="w-4 h-4" strokeWidth={1.5} />
-        </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+            className={`relative z-10 w-8 h-8 flex items-center justify-center rounded-[5px] transition-colors duration-200 cursor-pointer ${
+              headingIndex === 1
+                ? 'text-[#171717] dark:text-[#ededed]'
+                : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+            }`}
+            aria-pressed={headingIndex === 1}
+            title="Подзаголовок H2"
+          >
+            <Heading2 className="w-4 h-4" strokeWidth={1.5} />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={btnClass(editor.isActive('heading', { level: 3 }))}
-          aria-pressed={editor.isActive('heading', { level: 3 })}
-          title="Подзаголовок H3"
-        >
-          <Heading3 className="w-4 h-4" strokeWidth={1.5} />
-        </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+            className={`relative z-10 w-8 h-8 flex items-center justify-center rounded-[5px] transition-colors duration-200 cursor-pointer ${
+              headingIndex === 2
+                ? 'text-[#171717] dark:text-[#ededed]'
+                : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+            }`}
+            aria-pressed={headingIndex === 2}
+            title="Подзаголовок H3"
+          >
+            <Heading3 className="w-4 h-4" strokeWidth={1.5} />
+          </button>
+        </div>
 
         <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
 

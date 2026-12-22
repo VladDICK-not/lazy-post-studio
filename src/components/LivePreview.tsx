@@ -47,20 +47,31 @@ export function LivePreview({
 
   return (
     <div className="space-y-4">
-      {/* Platform Switcher */}
+      {/* Platform Switcher with smooth sliding indicator */}
       <div
         role="tablist"
         aria-label="Платформа предпросмотра"
-        className="grid grid-cols-2 p-1 gap-1 rounded-[10px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs"
+        className="relative grid grid-cols-2 p-1 rounded-[10px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs"
       >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/2)] rounded-[6px] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            platform === 'telegram'
+              ? 'bg-[#0284c7] dark:bg-[#0ea5e9]'
+              : 'bg-[#171717] dark:bg-[#ededed]'
+          }`}
+          style={{
+            transform: `translateX(${platform === 'threads' ? 100 : 0}%)`,
+          }}
+        />
         <button
           type="button"
           role="tab"
           aria-selected={platform === 'telegram'}
           onClick={() => setPlatform('telegram')}
-          className={`h-8 flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
+          className={`relative z-10 h-8 flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-200 cursor-pointer ${
             platform === 'telegram'
-              ? 'bg-[#0284c7] text-white dark:bg-[#0ea5e9] dark:text-[#08121a]'
+              ? 'text-white dark:text-[#08121a]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
           }`}
         >
@@ -72,9 +83,9 @@ export function LivePreview({
           role="tab"
           aria-selected={platform === 'threads'}
           onClick={() => setPlatform('threads')}
-          className={`h-8 flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
+          className={`relative z-10 h-8 flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-200 cursor-pointer ${
             platform === 'threads'
-              ? 'bg-[#171717] text-white dark:bg-[#ededed] dark:text-[#141415]'
+              ? 'text-white dark:text-[#141415]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
           }`}
         >

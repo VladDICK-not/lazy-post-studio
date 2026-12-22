@@ -135,20 +135,35 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
         </button>
       </div>
 
-      {/* Navigation Tabs */}
+      {/* Navigation Tabs with smooth sliding indicator */}
       <div
         role="tablist"
         aria-label="Статус публикаций"
-        className="flex items-center gap-1 p-1 rounded-[10px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs"
+        className="relative grid grid-cols-3 p-1 rounded-[10px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs"
       >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-[6px] transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            activeTab === 'scheduled'
+              ? 'bg-[#0284c7] dark:bg-[#0ea5e9]'
+              : activeTab === 'published'
+              ? 'bg-[#171717] dark:bg-[#ededed]'
+              : 'bg-[#dc2626] dark:bg-[#e5484d]'
+          }`}
+          style={{
+            transform: `translateX(${
+              activeTab === 'scheduled' ? 0 : activeTab === 'published' ? 100 : 200
+            }%)`,
+          }}
+        />
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'scheduled'}
           onClick={() => setActiveTab('scheduled')}
-          className={`flex-1 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
+          className={`relative z-10 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-200 cursor-pointer ${
             activeTab === 'scheduled'
-              ? 'bg-[#0284c7] text-white dark:bg-[#0ea5e9] dark:text-[#08121a]'
+              ? 'text-white dark:text-[#08121a]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
           }`}
         >
@@ -163,9 +178,9 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
           role="tab"
           aria-selected={activeTab === 'published'}
           onClick={() => setActiveTab('published')}
-          className={`flex-1 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
+          className={`relative z-10 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-200 cursor-pointer ${
             activeTab === 'published'
-              ? 'bg-[#171717] text-white dark:bg-[#ededed] dark:text-[#141415]'
+              ? 'text-white dark:text-[#141415]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
           }`}
         >
@@ -180,9 +195,9 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
           role="tab"
           aria-selected={activeTab === 'failed'}
           onClick={() => setActiveTab('failed')}
-          className={`flex-1 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
+          className={`relative z-10 h-8 flex items-center justify-center gap-2 px-2 rounded-[6px] font-medium transition-colors duration-200 cursor-pointer ${
             activeTab === 'failed'
-              ? 'bg-[#dc2626] text-white dark:bg-[#e5484d] dark:text-white'
+              ? 'text-white'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
           }`}
         >

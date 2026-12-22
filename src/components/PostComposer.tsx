@@ -319,10 +319,13 @@ export function PostComposer({
     }
   };
 
+  const titleLevels = ['h1', 'h2', 'h3', 'normal'] as const;
+  const titleIndex = Math.max(0, titleLevels.indexOf(titleLevel));
+
   return (
     <div
       onKeyDown={handleComposerKeyDown}
-      className="px-5 py-4 lg:px-8 lg:py-5 max-w-4xl mx-auto lg:h-full flex flex-col gap-3"
+      className="px-6 py-6 lg:px-10 lg:py-7 w-full max-w-4xl mx-auto flex-1 flex flex-col gap-5"
     >
       {editingPost && (
         <div className="p-2.5 rounded-[8px] bg-[#0284c7]/[0.08] dark:bg-[#0ea5e9]/[0.1] border border-[#0284c7]/20 dark:border-[#0ea5e9]/20 text-[#171717] dark:text-[#ededed] text-xs flex items-center justify-between gap-3 shrink-0">
@@ -365,8 +368,8 @@ export function PostComposer({
         </div>
       )}
 
-      {/* Compact Single-row Title + Scale + Clear */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Title + Scale Slider + Clear */}
+      <div className="flex items-center gap-3 shrink-0">
         <input
           type="text"
           value={title}
@@ -375,22 +378,27 @@ export function PostComposer({
             notifyPreview({ t: e.target.value });
           }}
           placeholder="Заголовок для Telegram (в Threads не отправляется)"
-          className={`flex-1 min-w-0 px-0 py-1.5 bg-transparent border-0 border-b border-black/[0.12] dark:border-white/[0.12] text-[#171717] dark:text-[#ededed] placeholder-[#a1a1aa] dark:placeholder-[#52525b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150 ${
+          className={`flex-1 min-w-0 px-0 py-2 bg-transparent border-0 border-b border-black/[0.12] dark:border-white/[0.12] text-[#171717] dark:text-[#ededed] placeholder-[#a1a1aa] dark:placeholder-[#52525b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-[font-size,border-color,color] duration-200 ease-out ${
             titleLevel === 'h1'
-              ? 'text-lg font-semibold'
+              ? 'text-xl font-semibold'
               : titleLevel === 'h2'
-              ? 'text-base font-semibold'
+              ? 'text-lg font-semibold'
               : titleLevel === 'h3'
-              ? 'text-sm font-semibold'
+              ? 'text-base font-semibold'
               : 'text-sm font-medium'
           }`}
         />
 
         <div
-          className="flex items-center gap-0.5 p-0.5 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] shrink-0"
+          className="relative grid grid-cols-4 p-1 rounded-[9px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] shrink-0"
           role="group"
           aria-label="Масштаб заголовка"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-[6px] bg-[#0284c7]/15 dark:bg-[#0ea5e9]/20 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(${titleIndex * 100}%)` }}
+          />
           {(
             [
               { id: 'h1', label: 'Крупный заголовок H1', Icon: Heading1 },
@@ -408,13 +416,13 @@ export function PostComposer({
               }}
               title={label}
               aria-pressed={titleLevel === id}
-              className={`w-7 h-7 flex items-center justify-center rounded-[6px] transition-colors duration-150 cursor-pointer ${
+              className={`relative z-10 w-8 h-8 flex items-center justify-center rounded-[6px] transition-colors duration-200 cursor-pointer ${
                 titleLevel === id
-                  ? 'bg-[#0284c7]/15 text-[#0284c7] dark:bg-[#0ea5e9]/20 dark:text-[#38bdf8]'
+                  ? 'text-[#0284c7] dark:text-[#38bdf8]'
                   : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <Icon className="w-4 h-4" strokeWidth={1.5} />
             </button>
           ))}
         </div>
@@ -423,11 +431,11 @@ export function PostComposer({
           <button
             type="button"
             onClick={handleResetForm}
-            className="w-8 h-8 flex items-center justify-center rounded-[8px] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150 cursor-pointer shrink-0"
+            className="w-9 h-9 flex items-center justify-center rounded-[8px] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150 cursor-pointer shrink-0"
             title="Очистить поля"
             aria-label="Очистить поля"
           >
-            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
           </button>
         )}
       </div>
@@ -489,10 +497,10 @@ export function PostComposer({
         </div>
       )}
 
-      {/* Compact 2-column Publishing Controls */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-black/[0.08] dark:border-white/[0.08] shrink-0">
+      {/* 2-column Publishing Controls */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-black/[0.08] dark:border-white/[0.08] shrink-0">
         {/* Left: Channels + Image */}
-        <div className="space-y-2.5 min-w-0">
+        <div className="space-y-3 min-w-0">
           {/* Channels */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -521,7 +529,7 @@ export function PostComposer({
                       key={ch.id}
                       type="button"
                       onClick={() => toggleChannel(ch.id)}
-                      className={`h-8 flex items-center gap-1.5 px-2.5 rounded-[7px] border text-left transition-colors duration-150 cursor-pointer max-w-full ${
+                      className={`h-9 flex items-center gap-2 px-3 rounded-[8px] border text-left transition-colors duration-150 cursor-pointer max-w-full ${
                         isSelected
                           ? ch.platform === 'telegram'
                             ? 'bg-[#0284c7]/[0.08] dark:bg-[#0ea5e9]/[0.12] border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
@@ -613,7 +621,7 @@ export function PostComposer({
             ) : (
               <div className="flex items-center gap-2">
                 <label className="cursor-pointer shrink-0">
-                  <div className="h-8 flex items-center gap-1.5 px-2.5 rounded-[7px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] transition-colors duration-150 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                  <div className="h-9 flex items-center gap-1.5 px-3 rounded-[8px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] transition-colors duration-150 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
                     {isUploading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
                     ) : (
@@ -638,7 +646,7 @@ export function PostComposer({
                     setMediaUrl(e.target.value);
                     notifyPreview({ media: e.target.value });
                   }}
-                  className="flex-1 min-w-0 h-8 px-2.5 rounded-[7px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
+                  className="flex-1 min-w-0 h-9 px-3 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
                 />
               </div>
             )}
@@ -661,12 +669,12 @@ export function PostComposer({
       </div>
 
       {/* Submit Actions */}
-      <div className="pt-1 flex items-center gap-2.5 shrink-0">
+      <div className="pt-1 flex items-center gap-3 shrink-0">
         <button
           type="button"
           disabled={isSubmitting}
           onClick={() => handleSubmit(false)}
-          className="flex-1 h-9 flex items-center justify-center gap-2 px-4 rounded-[8px] bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#0ea5e9] dark:hover:bg-[#38bdf8] text-white dark:text-[#08121a] font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
+          className="flex-1 h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#0ea5e9] dark:hover:bg-[#38bdf8] text-white dark:text-[#08121a] font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
@@ -683,10 +691,10 @@ export function PostComposer({
           type="button"
           disabled={isSubmitting}
           onClick={() => handleSubmit(true)}
-          className="h-9 flex items-center justify-center gap-2 px-4 rounded-[8px] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] text-[#171717] dark:text-[#ededed] text-xs font-medium border border-black/[0.08] dark:border-white/[0.08] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 disabled:opacity-50 cursor-pointer shrink-0"
+          className="h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] text-[#171717] dark:text-[#ededed] text-xs font-medium border border-black/[0.08] dark:border-white/[0.08] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 disabled:opacity-50 cursor-pointer shrink-0"
           title="Опубликовать сразу без ожидания"
         >
-          <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <Send className="w-4 h-4" strokeWidth={1.5} />
           <span>Опубликовать сейчас</span>
         </button>
       </div>

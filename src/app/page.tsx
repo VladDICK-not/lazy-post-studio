@@ -55,13 +55,33 @@ export default function DashboardPage() {
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem('cps_theme', nextTheme);
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    const applyTheme = () => {
+      setTheme(nextTheme);
+      localStorage.setItem('cps_theme', nextTheme);
+      if (nextTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    };
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => void;
+    };
+
+    if (!prefersReduced && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(applyTheme);
+      return;
     }
+
+    document.documentElement.classList.add('theme-transitioning');
+    applyTheme();
+    window.setTimeout(() => {
+      document.documentElement.classList.remove('theme-transitioning');
+    }, 300);
   };
 
   // Check auth
@@ -197,8 +217,8 @@ export default function DashboardPage() {
       />
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-12 border-b border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md px-4 lg:px-6 flex items-center shrink-0 transition-colors duration-150">
-        <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-14 border-b border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md px-4 lg:px-6 flex items-center shrink-0 transition-colors duration-150">
+        <div className="w-full mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-[8px] bg-[#0284c7] dark:bg-[#0ea5e9] flex items-center justify-center text-white shrink-0">
               <Layers className="w-4 h-4" strokeWidth={1.75} />
@@ -273,9 +293,9 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Split Workbench */}
-      <main className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto lg:h-[calc(100vh-3rem)] lg:overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row w-full lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
         {/* Left Pane: Editorial Composer Canvas */}
-        <section className="flex-1 min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08] lg:h-full lg:overflow-y-auto">
+        <section className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08] lg:h-full lg:overflow-y-auto">
           <PostComposer
             channels={channels}
             editingPost={editingPost}
@@ -291,7 +311,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Right Pane: Sticky Inspector (Queue / Preview) */}
-        <aside className="w-full lg:w-[400px] xl:w-[440px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:h-full flex flex-col">
+        <aside className="w-full lg:w-[420px] xl:w-[460px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:h-full flex flex-col">
           {/* Inspector Tabs */}
           <div
             role="tablist"

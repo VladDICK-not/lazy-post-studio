@@ -166,8 +166,12 @@ export function ChannelsManagerModal({
       role="dialog"
       aria-modal="true"
       aria-label="Каналы и ключи"
+      onClick={onClose}
     >
-      <div className="w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 max-h-[90vh] flex flex-col">
+      <div
+        className="w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 max-h-[90vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-5">
           <div>
