@@ -41,7 +41,12 @@ export function LoginModal({ onSuccess }: LoginModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Вход в Lazy-Post Studio"
+    >
       <div className="w-full max-w-sm rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-10 h-10 rounded-[8px] bg-[#171717] dark:bg-[#ededed] text-[#fafafa] dark:text-[#141415] flex items-center justify-center mb-4">

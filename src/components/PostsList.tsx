@@ -92,8 +92,21 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
   const publishedCount = posts.filter((p) => p.status === 'published').length;
   const failedCount = posts.filter((p) => p.status === 'failed').length;
 
+  const nextScheduled = posts
+    .filter((p) => p.status === 'scheduled')
+    .sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime())[0];
+
+  const nextScheduledLabel = nextScheduled
+    ? new Date(nextScheduled.scheduled_at).toLocaleString('ru-RU', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
+
   return (
-    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 flex flex-col transition-colors duration-150">
+    <div className="surface-card rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 flex flex-col transition-colors duration-150">
       {/* List Header */}
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-4">
         <div>
@@ -101,7 +114,16 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
             Очередь публикаций
           </h2>
           <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
-            Запланированные посты и статус доставки
+            {nextScheduledLabel ? (
+              <>
+                Ближайший выход:{' '}
+                <span className="font-mono tabular-nums text-[#525252] dark:text-[#a1a1a6]">
+                  {nextScheduledLabel}
+                </span>
+              </>
+            ) : (
+              'Запланированные посты и статус доставки'
+            )}
           </p>
         </div>
 
@@ -120,13 +142,19 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-xs mb-4">
+      <div
+        role="tablist"
+        aria-label="Статус публикаций"
+        className="flex items-center gap-1 p-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-xs mb-4"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'scheduled'}
           onClick={() => setActiveTab('scheduled')}
           className={`flex-1 h-8 flex items-center justify-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === 'scheduled'
-              ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+              ? 'surface-control-active bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
           }`}
         >
@@ -138,10 +166,12 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'published'}
           onClick={() => setActiveTab('published')}
           className={`flex-1 h-8 flex items-center justify-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === 'published'
-              ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+              ? 'surface-control-active bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
           }`}
         >
@@ -153,10 +183,12 @@ export function PostsList({ posts, isLoading, onRefresh, onEditPost }: PostsList
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'failed'}
           onClick={() => setActiveTab('failed')}
           className={`flex-1 h-8 flex items-center justify-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === 'failed'
-              ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+              ? 'surface-control-active bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
               : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
           }`}
         >

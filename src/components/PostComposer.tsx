@@ -319,8 +319,18 @@ export function PostComposer({
     : formatForThreads(contentHtml);
   const threadsChars = getCharacterCount(effectiveThreadsText);
 
+  const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !isSubmitting) {
+      e.preventDefault();
+      handleSubmit(false);
+    }
+  };
+
   return (
-    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150">
+    <div
+      onKeyDown={handleComposerKeyDown}
+      className="surface-card rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150"
+    >
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-6">
         <div>
           <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
@@ -415,6 +425,7 @@ export function PostComposer({
                     notifyPreview({ level: id });
                   }}
                   title={label}
+                  aria-pressed={titleLevel === id}
                   className={`w-7 h-7 flex items-center justify-center rounded-[6px] transition-colors duration-150 cursor-pointer ${
                     titleLevel === id
                       ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
@@ -707,6 +718,9 @@ export function PostComposer({
               <Calendar className="w-4 h-4" strokeWidth={1.5} />
             )}
             <span>{editingPost ? 'Сохранить изменения' : 'Запланировать'}</span>
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono bg-white/15 dark:bg-black/10 leading-none">
+              ⌘↵
+            </kbd>
           </button>
 
           <button

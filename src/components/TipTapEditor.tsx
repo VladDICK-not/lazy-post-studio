@@ -131,6 +131,10 @@ export function TipTapEditor({
         : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]'
     }`;
 
+  const plainText = editor.getText().trim();
+  const charCount = plainText.length;
+  const wordCount = plainText ? plainText.split(/\s+/).length : 0;
+
   return (
     <div className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
       {/* Editor Toolbar */}
@@ -139,6 +143,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().setParagraph().run()}
           className={btnClass(editor.isActive('paragraph'))}
+          aria-pressed={editor.isActive('paragraph')}
           title="Обычный текст"
         >
           <Type className="w-4 h-4" strokeWidth={1.5} />
@@ -148,6 +153,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           className={btnClass(editor.isActive('heading', { level: 2 }))}
+          aria-pressed={editor.isActive('heading', { level: 2 })}
           title="Подзаголовок H2"
         >
           <Heading2 className="w-4 h-4" strokeWidth={1.5} />
@@ -157,6 +163,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           className={btnClass(editor.isActive('heading', { level: 3 }))}
+          aria-pressed={editor.isActive('heading', { level: 3 })}
           title="Подзаголовок H3"
         >
           <Heading3 className="w-4 h-4" strokeWidth={1.5} />
@@ -168,6 +175,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={btnClass(editor.isActive('bold'))}
+          aria-pressed={editor.isActive('bold')}
           title="Жирный"
         >
           <Bold className="w-4 h-4" strokeWidth={1.5} />
@@ -177,6 +185,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={btnClass(editor.isActive('italic'))}
+          aria-pressed={editor.isActive('italic')}
           title="Курсив"
         >
           <Italic className="w-4 h-4" strokeWidth={1.5} />
@@ -186,6 +195,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           className={btnClass(editor.isActive('underline'))}
+          aria-pressed={editor.isActive('underline')}
           title="Подчёркнутый"
         >
           <UnderlineIcon className="w-4 h-4" strokeWidth={1.5} />
@@ -195,6 +205,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
           className={btnClass(editor.isActive('strike'))}
+          aria-pressed={editor.isActive('strike')}
           title="Зачёркнутый"
         >
           <Strikethrough className="w-4 h-4" strokeWidth={1.5} />
@@ -204,6 +215,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleSpoiler().run()}
           className={btnClass(editor.isActive('spoiler'))}
+          aria-pressed={editor.isActive('spoiler')}
           title="Спойлер (Telegram)"
         >
           <EyeOff className="w-4 h-4" strokeWidth={1.5} />
@@ -215,6 +227,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleCode().run()}
           className={btnClass(editor.isActive('code'))}
+          aria-pressed={editor.isActive('code')}
           title="Моноширинный код"
         >
           <Code className="w-4 h-4" strokeWidth={1.5} />
@@ -224,6 +237,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           className={btnClass(editor.isActive('codeBlock'))}
+          aria-pressed={editor.isActive('codeBlock')}
           title="Блок кода"
         >
           <SquareCode className="w-4 h-4" strokeWidth={1.5} />
@@ -235,6 +249,7 @@ export function TipTapEditor({
           type="button"
           onClick={setLink}
           className={btnClass(editor.isActive('link'))}
+          aria-pressed={editor.isActive('link')}
           title="Ссылка"
         >
           <LinkIcon className="w-4 h-4" strokeWidth={1.5} />
@@ -244,6 +259,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={btnClass(editor.isActive('bulletList'))}
+          aria-pressed={editor.isActive('bulletList')}
           title="Маркированный список"
         >
           <List className="w-4 h-4" strokeWidth={1.5} />
@@ -253,6 +269,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={btnClass(editor.isActive('orderedList'))}
+          aria-pressed={editor.isActive('orderedList')}
           title="Нумерованный список"
         >
           <ListOrdered className="w-4 h-4" strokeWidth={1.5} />
@@ -262,6 +279,7 @@ export function TipTapEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={btnClass(editor.isActive('blockquote'))}
+          aria-pressed={editor.isActive('blockquote')}
           title="Цитата"
         >
           <Quote className="w-4 h-4" strokeWidth={1.5} />
@@ -290,6 +308,16 @@ export function TipTapEditor({
 
       {/* Editor Area */}
       <EditorContent editor={editor} />
+
+      {/* Editor Status Footer */}
+      <div className="flex items-center justify-between gap-4 border-t border-black/[0.08] dark:border-white/[0.08] px-4 py-2 bg-[#f4f4f5]/60 dark:bg-[#232325]/50 text-xs text-[#737373] dark:text-[#85858b]">
+        <span className="font-mono tabular-nums">
+          {charCount} симв. · {wordCount} слов
+        </span>
+        <span className="hidden sm:inline font-mono text-[11px]">
+          ⌘↵ сохранить
+        </span>
+      </div>
     </div>
   );
 }

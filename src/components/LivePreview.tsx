@@ -45,19 +45,25 @@ export function LivePreview({
   const thInitial = thDisplayName.replace(/^@/, '').slice(0, 2).toUpperCase();
 
   return (
-    <div className="flex flex-col rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150">
+    <div className="surface-card flex flex-col rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150">
       {/* Platform Switcher Header */}
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-4">
         <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
           Предпросмотр
         </span>
-        <div className="flex p-1 gap-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-xs">
+        <div
+          role="tablist"
+          aria-label="Платформа предпросмотра"
+          className="flex p-1 gap-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-xs"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={platform === 'telegram'}
             onClick={() => setPlatform('telegram')}
             className={`h-7 flex items-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
               platform === 'telegram'
-                ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                ? 'surface-control-active bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
                 : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
             }`}
           >
@@ -66,10 +72,12 @@ export function LivePreview({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={platform === 'threads'}
             onClick={() => setPlatform('threads')}
             className={`h-7 flex items-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
               platform === 'threads'
-                ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                ? 'surface-control-active bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
                 : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
             }`}
           >
