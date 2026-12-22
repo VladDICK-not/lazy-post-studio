@@ -88,7 +88,7 @@ export function TipTapEditor({
     editorProps: {
       attributes: {
         class:
-          'focus:outline-none p-4 min-h-[160px] text-[#171717] dark:text-[#ededed] text-sm leading-relaxed',
+          'focus:outline-none p-3 min-h-[120px] text-[#171717] dark:text-[#ededed] text-sm leading-relaxed',
       },
     },
     onUpdate: ({ editor }) => {
@@ -136,9 +136,9 @@ export function TipTapEditor({
   const wordCount = plainText ? plainText.split(/\s+/).length : 0;
 
   return (
-    <div className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
+    <div className="flex-1 flex flex-col min-h-0 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
       {/* Editor Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325]">
+      <div className="flex flex-wrap items-center gap-0.5 p-1.5 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] shrink-0">
         <button
           type="button"
           onClick={() => editor.chain().focus().setParagraph().run()}
@@ -307,10 +307,10 @@ export function TipTapEditor({
       </div>
 
       {/* Editor Area */}
-      <EditorContent editor={editor} />
+      <EditorContent editor={editor} className="flex-1 overflow-y-auto min-h-0" />
 
       {/* Editor Status Footer */}
-      <div className="flex items-center justify-between gap-4 border-t border-black/[0.08] dark:border-white/[0.08] px-4 py-2 bg-[#f4f4f5]/60 dark:bg-[#232325]/50 text-xs text-[#737373] dark:text-[#85858b]">
+      <div className="flex items-center justify-between gap-4 border-t border-black/[0.08] dark:border-white/[0.08] px-3 py-1.5 bg-[#f4f4f5]/60 dark:bg-[#232325]/50 text-[11px] text-[#737373] dark:text-[#85858b] shrink-0">
         <span className="font-mono tabular-nums">
           {charCount} симв. · {wordCount} слов
         </span>

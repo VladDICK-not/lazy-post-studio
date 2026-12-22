@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
-  const [inspectorTab, setInspectorTab] = useState<'preview' | 'queue'>('preview');
+  const [inspectorTab, setInspectorTab] = useState<'queue' | 'preview'>('queue');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   // Live preview state synced with composer
@@ -197,7 +197,7 @@ export default function DashboardPage() {
       />
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md px-4 lg:px-6 flex items-center transition-colors duration-150">
+      <header className="sticky top-0 z-40 h-12 border-b border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md px-4 lg:px-6 flex items-center shrink-0 transition-colors duration-150">
         <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-[8px] bg-[#0284c7] dark:bg-[#0ea5e9] flex items-center justify-center text-white shrink-0">
@@ -273,9 +273,9 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Split Workbench */}
-      <main className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+      <main className="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto lg:h-[calc(100vh-3rem)] lg:overflow-hidden">
         {/* Left Pane: Editorial Composer Canvas */}
-        <section className="flex-1 min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08]">
+        <section className="flex-1 min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08] lg:h-full lg:overflow-y-auto">
           <PostComposer
             channels={channels}
             editingPost={editingPost}
@@ -290,34 +290,20 @@ export default function DashboardPage() {
           />
         </section>
 
-        {/* Right Pane: Sticky Inspector (Preview / Queue) */}
-        <aside className="w-full lg:w-[440px] xl:w-[480px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] flex flex-col">
+        {/* Right Pane: Sticky Inspector (Queue / Preview) */}
+        <aside className="w-full lg:w-[400px] xl:w-[440px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:h-full flex flex-col">
           {/* Inspector Tabs */}
           <div
             role="tablist"
             aria-label="Панель инспектора"
-            className="border-b border-black/[0.08] dark:border-white/[0.08] px-5 pt-3 flex items-center gap-6 bg-[#f6f7f9] dark:bg-[#111113] shrink-0"
+            className="border-b border-black/[0.08] dark:border-white/[0.08] px-5 pt-2.5 flex items-center gap-6 bg-[#f6f7f9] dark:bg-[#111113] shrink-0"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={inspectorTab === 'preview'}
-              onClick={() => setInspectorTab('preview')}
-              className={`pb-3 text-xs font-medium border-b-2 transition-colors duration-150 cursor-pointer ${
-                inspectorTab === 'preview'
-                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
-                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
-              }`}
-            >
-              Предпросмотр
-            </button>
-
             <button
               type="button"
               role="tab"
               aria-selected={inspectorTab === 'queue'}
               onClick={() => setInspectorTab('queue')}
-              className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
+              className={`pb-2.5 text-xs font-medium border-b-2 flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
                 inspectorTab === 'queue'
                   ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
                   : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
@@ -339,21 +325,25 @@ export default function DashboardPage() {
                 />
               )}
             </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === 'preview'}
+              onClick={() => setInspectorTab('preview')}
+              className={`pb-2.5 text-xs font-medium border-b-2 transition-colors duration-150 cursor-pointer ${
+                inspectorTab === 'preview'
+                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
+                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+              }`}
+            >
+              Предпросмотр
+            </button>
           </div>
 
           {/* Scrollable Inspector Body */}
-          <div className="flex-1 overflow-y-auto p-5">
-            {inspectorTab === 'preview' ? (
-              <LivePreview
-                title={previewData.title}
-                titleLevel={previewData.titleLevel}
-                contentHtml={previewData.contentHtml}
-                threadsCustomText={previewData.threadsCustomText}
-                mediaUrl={previewData.mediaUrl}
-                telegramChannelName={activeTelegramChannel?.name}
-                threadsChannelName={activeThreadsChannel?.name}
-              />
-            ) : (
+          <div className="flex-1 overflow-y-auto p-4">
+            {inspectorTab === 'queue' ? (
               <PostsList
                 posts={posts}
                 isLoading={isLoadingPosts}
@@ -362,6 +352,16 @@ export default function DashboardPage() {
                   setEditingPost(post);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+              />
+            ) : (
+              <LivePreview
+                title={previewData.title}
+                titleLevel={previewData.titleLevel}
+                contentHtml={previewData.contentHtml}
+                threadsCustomText={previewData.threadsCustomText}
+                mediaUrl={previewData.mediaUrl}
+                telegramChannelName={activeTelegramChannel?.name}
+                threadsChannelName={activeThreadsChannel?.name}
               />
             )}
           </div>

@@ -159,45 +159,34 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Trigger Button */}
+      {/* Compact Single-line Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] transition-colors duration-150 text-left cursor-pointer focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
+        className="w-full h-9 flex items-center justify-between px-3 rounded-[8px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] transition-colors duration-150 text-left cursor-pointer focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] flex items-center justify-center shrink-0">
-            <CalendarIcon className="w-4 h-4" strokeWidth={1.5} />
-          </div>
-          <div>
-            <p className="text-xs text-[#737373] dark:text-[#85858b]">
-              Запланировано на
-            </p>
-            <p className="text-sm font-medium text-[#171717] dark:text-[#ededed] font-mono tabular-nums">
-              {formatDisplay()}
-            </p>
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <CalendarIcon className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8] shrink-0" strokeWidth={1.75} />
+          <span className="text-xs font-medium font-mono tabular-nums truncate">
+            {formatDisplay()}
+          </span>
         </div>
-
-        <div className="flex items-center gap-2 text-xs text-[#737373] dark:text-[#85858b]">
-          <span className="hidden sm:inline">Изменить</span>
-          <Clock className="w-4 h-4" strokeWidth={1.5} />
-        </div>
+        <Clock className="w-3.5 h-3.5 text-[#737373] dark:text-[#85858b] shrink-0" strokeWidth={1.5} />
       </button>
 
       {/* Quick Presets */}
-      <div className="flex flex-wrap gap-2 mt-2">
+      <div className="grid grid-cols-4 gap-1.5 mt-1.5">
         {[
-          { label: '+30 мин', minutes: 30 },
-          { label: '+1 час', minutes: 60 },
-          { label: '+3 часа', minutes: 180 },
-          { label: 'Завтра в 10:00', minutes: 0, hour: 10 },
+          { label: '+30м', minutes: 30 },
+          { label: '+1ч', minutes: 60 },
+          { label: '+3ч', minutes: 180 },
+          { label: 'Завтра 10:00', minutes: 0, hour: 10 },
         ].map((preset) => (
           <button
             key={preset.label}
             type="button"
             onClick={() => onQuickPreset(preset.minutes, preset.hour)}
-            className="h-8 text-xs px-3 rounded-[8px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 font-medium cursor-pointer"
+            className="h-7 text-[11px] px-1.5 rounded-[6px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 font-medium cursor-pointer whitespace-nowrap truncate"
           >
             {preset.label}
           </button>
@@ -206,7 +195,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
       {/* Floating Interactive Popover */}
       {isOpen && (
-        <div className="absolute bottom-full left-0 mb-2 z-50 w-full sm:w-80 rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+        <div className="absolute bottom-full right-0 mb-2 z-50 w-full sm:w-80 rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
           {/* Month Header Navigation */}
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
