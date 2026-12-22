@@ -6,15 +6,37 @@ export function escapeHtml(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+export type TitleLevel = 'h1' | 'h2' | 'h3' | 'normal';
+
+const TITLE_LEVEL_META_RE = /^<!--tg-title:(h1|h2|h3|normal)-->/;
+
+export function extractTitleLevel(html: string): TitleLevel {
+  if (!html) return 'h1';
+  const match = html.match(TITLE_LEVEL_META_RE);
+  return match ? (match[1] as TitleLevel) : 'h1';
+}
+
+export function stripTitleLevelMeta(html: string): string {
+  if (!html) return '';
+  return html.replace(TITLE_LEVEL_META_RE, '');
+}
+
+export function embedTitleLevelMeta(html: string, level: TitleLevel): string {
+  const clean = stripTitleLevelMeta(html);
+  if (level === 'h1') return clean;
+  return `<!--tg-title:${level}-->${clean}`;
+}
+
 /**
  * Converts rich HTML from TipTap into Telegram Bot API 10.1+ Rich Message HTML.
  * Supports: h1-h6, p, br, b, strong, i, em, u, s, strike, del, a[href], code, pre,
- * ul, ol, li, blockquote (incl. expandable), span.tg-spoiler, hr, img[src="tg://..."].
+ * ul, ol, li, blockquote (incl. expandable), tg-spoiler, hr, img[src="tg://..."].
  */
 export function formatForTelegramRichHtml(
   title: string,
   html: string,
-  includeCoverMedia = false
+  includeCoverMedia = false,
+  titleLevel?: TitleLevel
 ): string {
   const parts: string[] = [];
 
@@ -22,22 +44,34 @@ export function formatForTelegramRichHtml(
     parts.push('<img src="tg://photo?id=cover">');
   }
 
+  const level: TitleLevel = titleLevel || extractTitleLevel(html);
+  const rawHtml = stripTitleLevelMeta(html);
+
   if (title?.trim()) {
-    parts.push(`<h1>${escapeHtml(title.trim())}</h1>`);
+    const escaped = escapeHtml(title.trim());
+    if (level === 'h2') {
+      parts.push(`<h2>${escaped}</h2>`);
+    } else if (level === 'h3') {
+      parts.push(`<h3>${escaped}</h3>`);
+    } else if (level === 'normal') {
+      parts.push(`<p><b>${escaped}</b></p>`);
+    } else {
+      parts.push(`<h1>${escaped}</h1>`);
+    }
   }
 
-  if (html) {
-    let body = html;
+  if (rawHtml) {
+    let body = rawHtml;
 
-    // Normalize spoiler spans so only class="tg-spoiler" is kept
+    // Convert TipTap spoiler spans to canonical Telegram <tg-spoiler> tag
     body = body.replace(
-      /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>/gi,
-      '<span class="tg-spoiler">'
+      /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+      '<tg-spoiler>$1</tg-spoiler>'
     );
 
     // Strip any unsupported tags while preserving allowed Telegram Rich Message tags
     body = body.replace(
-      /<(?!\/?(h[1-6]|p|br|b|strong|i|em|u|ins|s|strike|del|a|code|pre|ul|ol|li|blockquote|hr)\b|span\s+class="tg-spoiler"|\/span\b|img\s+src="tg:\/\/)[^>]+>/gi,
+      /<(?!\/?(h[1-6]|p|br|b|strong|i|em|u|ins|s|strike|del|a|code|pre|ul|ol|li|blockquote|tg-spoiler|hr)\b|span\s+class="tg-spoiler"|\/span\b|img\s+src="tg:\/\/)[^>]+>/gi,
       ''
     );
 
@@ -54,12 +88,12 @@ export function formatForTelegramRichHtml(
 
 /**
  * Converts rich HTML from TipTap into Telegram Bot API compatible HTML format.
- * Telegram supports: <b>, <strong>, <i>, <em>, <u>, <s>, <a href="...">, <code>, <pre>, <blockquote>, <span class="tg-spoiler">
+ * Telegram supports: <b>, <strong>, <i>, <em>, <u>, <s>, <a href="...">, <code>, <pre>, <blockquote>, <tg-spoiler>
  */
 export function formatForTelegram(html: string): string {
   if (!html) return '';
 
-  let text = html;
+  let text = stripTitleLevelMeta(html);
 
   // Handle headers: wrap content in <b> and append newlines
   text = text.replace(/<h[1-6][^>]*>(.*?)<\/h[1-6]>/gi, '<b>$1</b>\n\n');
@@ -79,16 +113,16 @@ export function formatForTelegram(html: string): string {
   text = text.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
   text = text.replace(/<br\s*[\/]?>/gi, '\n');
 
-  // Normalize spoiler spans
+  // Convert spoiler spans to canonical Telegram <tg-spoiler> tag
   text = text.replace(
-    /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>/gi,
-    '<span class="tg-spoiler">'
+    /<span[^>]*class="[^"]*\btg-spoiler\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+    '<tg-spoiler>$1</tg-spoiler>'
   );
 
-  // Preserve supported tags: <b>, <i>, <u>, <s>, <a>, <code>, <pre>, <blockquote>, <span class="tg-spoiler">
+  // Preserve supported tags: <b>, <i>, <u>, <s>, <a>, <code>, <pre>, <blockquote>, <tg-spoiler>
   // Clean other unsupported HTML tags
   text = text.replace(
-    /<(?!\/?(b|strong|i|em|u|ins|s|strike|del|a\s|\/a|code|pre|blockquote)\b|span\s+class="tg-spoiler"|\/span\b)[^>]+>/gi,
+    /<(?!\/?(b|strong|i|em|u|ins|s|strike|del|a\s|\/a|code|pre|blockquote|tg-spoiler)\b|span\s+class="tg-spoiler"|\/span\b)[^>]+>/gi,
     ''
   );
 
@@ -105,7 +139,7 @@ export function formatForTelegram(html: string): string {
 export function formatForThreads(html: string): string {
   if (!html) return '';
 
-  let text = html;
+  let text = stripTitleLevelMeta(html);
 
   // Format links nicely: "Title (https://...)" or just "https://..." if text is identical
   text = text.replace(/<a\s+(?:[^>]*?\s+)?href="([^"]*)"[^>]*>(.*?)<\/a>/gi, (_, href, anchorText) => {

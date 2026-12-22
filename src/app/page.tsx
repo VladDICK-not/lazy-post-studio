@@ -16,6 +16,7 @@ import { PostsList } from '@/components/PostsList';
 import { LoginModal } from '@/components/LoginModal';
 import { ChannelsManagerModal } from '@/components/ChannelsManagerModal';
 import { Post, Channel } from '@/lib/types';
+import { TitleLevel } from '@/lib/text-helpers';
 
 export default function DashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -29,11 +30,13 @@ export default function DashboardPage() {
   // Live preview state synced with composer
   const [previewData, setPreviewData] = useState<{
     title: string;
+    titleLevel?: TitleLevel;
     contentHtml: string;
     threadsCustomText?: string;
     mediaUrl?: string | null;
   }>({
     title: '',
+    titleLevel: 'h1',
     contentHtml: '',
     threadsCustomText: '',
     mediaUrl: null,
@@ -279,6 +282,7 @@ export default function DashboardPage() {
           <div className="lg:col-span-5 space-y-6">
             <LivePreview
               title={previewData.title}
+              titleLevel={previewData.titleLevel}
               contentHtml={previewData.contentHtml}
               threadsCustomText={previewData.threadsCustomText}
               mediaUrl={previewData.mediaUrl}

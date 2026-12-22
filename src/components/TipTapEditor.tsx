@@ -13,6 +13,7 @@ import {
   Strikethrough,
   Heading2,
   Heading3,
+  Type,
   EyeOff,
   Code,
   SquareCode,
@@ -134,6 +135,15 @@ export function TipTapEditor({
     <div className="w-full rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/50 dark:bg-[#1c1d23] overflow-hidden focus-within:border-sky-500/50 dark:focus-within:border-sky-500/50 focus-within:ring-2 focus-within:ring-sky-500/10 transition-all shadow-2xs">
       {/* Editor Toolbar */}
       <div className="flex flex-wrap items-center gap-1 p-2 border-b border-zinc-200/80 dark:border-[#33353e] bg-zinc-100/60 dark:bg-[#22232a]">
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setParagraph().run()}
+          className={btnClass(editor.isActive('paragraph'))}
+          title="Обычный текст"
+        >
+          <Type className="w-3.5 h-3.5" />
+        </button>
+
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}

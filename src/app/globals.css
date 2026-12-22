@@ -300,6 +300,7 @@ html, body {
   border-top-color: #3f4250;
 }
 
+.tg-preview tg-spoiler,
 .tg-preview .tg-spoiler {
   background-color: #6b7280;
   color: transparent;
@@ -310,6 +311,7 @@ html, body {
   cursor: pointer;
 }
 
+.tg-preview tg-spoiler:hover,
 .tg-preview .tg-spoiler:hover {
   background-color: rgba(107, 114, 128, 0.2);
   color: inherit;

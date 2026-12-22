@@ -17,10 +17,21 @@ import {
   Check,
   RotateCcw,
   Pencil,
+  Heading1,
+  Heading2,
+  Heading3,
+  Type,
 } from 'lucide-react';
 import { TipTapEditor } from './TipTapEditor';
 import { DateTimePicker } from './DateTimePicker';
-import { formatForThreads, getCharacterCount } from '@/lib/text-helpers';
+import {
+  formatForThreads,
+  getCharacterCount,
+  TitleLevel,
+  extractTitleLevel,
+  stripTitleLevelMeta,
+  embedTitleLevelMeta,
+} from '@/lib/text-helpers';
 import { Channel, Post } from '@/lib/types';
 
 interface PostComposerProps {
@@ -31,6 +42,7 @@ interface PostComposerProps {
   onPostCreated: () => void;
   onPreviewChange: (data: {
     title: string;
+    titleLevel?: TitleLevel;
     contentHtml: string;
     threadsCustomText?: string;
     mediaUrl?: string | null;
@@ -46,6 +58,7 @@ export function PostComposer({
   onPreviewChange,
 }: PostComposerProps) {
   const [title, setTitle] = useState('');
+  const [titleLevel, setTitleLevel] = useState<TitleLevel>('h1');
   const [contentHtml, setContentHtml] = useState('');
   const [contentPlain, setContentPlain] = useState('');
 
@@ -98,8 +111,11 @@ export function PostComposer({
   // Sync state if editing post changes
   React.useEffect(() => {
     if (editingPost) {
+      const extractedLevel = extractTitleLevel(editingPost.content_html || '');
+      const cleanHtml = stripTitleLevelMeta(editingPost.content_html || '');
       setTitle(editingPost.title || '');
-      setContentHtml(editingPost.content_html || '');
+      setTitleLevel(extractedLevel);
+      setContentHtml(cleanHtml);
       setContentPlain(editingPost.content_plain || '');
       setThreadsCustomText(editingPost.threads_custom_text || '');
       setShowThreadsCustom(Boolean(editingPost.threads_custom_text));
@@ -112,7 +128,8 @@ export function PostComposer({
       setPublishToThreads(editingPost.publish_to_threads);
       notifyPreview({
         t: editingPost.title,
-        html: editingPost.content_html,
+        level: extractedLevel,
+        html: cleanHtml,
         threadsText: editingPost.threads_custom_text || '',
         media: editingPost.media_url || '',
       });
@@ -121,6 +138,7 @@ export function PostComposer({
 
   const handleResetForm = () => {
     setTitle('');
+    setTitleLevel('h1');
     setContentHtml('');
     setContentPlain('');
     setThreadsCustomText('');
@@ -128,7 +146,7 @@ export function PostComposer({
     setShowThreadsCustom(false);
     setScheduledAt(getDefaultScheduledTime());
     setErrorMsg(null);
-    notifyPreview({ t: '', html: '', threadsText: '', media: '' });
+    notifyPreview({ t: '', level: 'h1', html: '', threadsText: '', media: '' });
     if (editingPost && onCancelEdit) {
       onCancelEdit();
     }
@@ -137,12 +155,14 @@ export function PostComposer({
   // Update live preview in parent
   const notifyPreview = (updated: {
     t?: string;
+    level?: TitleLevel;
     html?: string;
     threadsText?: string;
     media?: string;
   }) => {
     onPreviewChange({
       title: updated.t !== undefined ? updated.t : title,
+      titleLevel: updated.level !== undefined ? updated.level : titleLevel,
       contentHtml: updated.html !== undefined ? updated.html : contentHtml,
       threadsCustomText:
         updated.threadsText !== undefined ? updated.threadsText : threadsCustomText,
@@ -251,7 +271,7 @@ export function PostComposer({
     try {
       const payload = {
         title: title.trim(),
-        content_html: contentHtml,
+        content_html: embedTitleLevelMeta(contentHtml, titleLevel),
         content_plain: contentPlain,
         threads_custom_text:
           shouldShowThreadsCustomBlock && showThreadsCustom && threadsCustomText.trim()
@@ -377,10 +397,45 @@ export function PostComposer({
       <div className="space-y-5">
         {/* Title Input */}
         <div>
-          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-            Заголовок новости (для Telegram){' '}
-            {isTelegramSelected && <span className="text-sky-500">*</span>}
-          </label>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              Заголовок новости (для Telegram){' '}
+              {isTelegramSelected && <span className="text-sky-500">*</span>}
+            </label>
+
+            <div
+              className="flex items-center gap-0.5 p-0.5 rounded-xl bg-zinc-100/80 dark:bg-[#1c1d23] border border-zinc-200/80 dark:border-[#33353e]"
+              role="group"
+              aria-label="Масштаб заголовка"
+            >
+              {(
+                [
+                  { id: 'h1', label: 'Крупный заголовок H1', Icon: Heading1 },
+                  { id: 'h2', label: 'Заголовок H2', Icon: Heading2 },
+                  { id: 'h3', label: 'Подзаголовок H3', Icon: Heading3 },
+                  { id: 'normal', label: 'Обычный жирный текст', Icon: Type },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setTitleLevel(id);
+                    notifyPreview({ level: id });
+                  }}
+                  title={label}
+                  className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                    titleLevel === id
+                      ? 'bg-zinc-200 dark:bg-[#32333e] text-zinc-900 dark:text-white font-bold'
+                      : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#2c2d36]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              ))}
+            </div>
+          </div>
+
           <input
             type="text"
             value={title}
@@ -389,7 +444,15 @@ export function PostComposer({
               notifyPreview({ t: e.target.value });
             }}
             placeholder="Короткий и емкий заголовок..."
-            className="w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/10 transition-all shadow-2xs"
+            className={`w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/10 transition-all shadow-2xs ${
+              titleLevel === 'h1'
+                ? 'text-base font-bold'
+                : titleLevel === 'h2'
+                ? 'text-sm font-bold'
+                : titleLevel === 'h3'
+                ? 'text-xs font-bold'
+                : 'text-sm font-medium'
+            }`}
           />
           <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
             В Threads заголовки не отображаются и не отправляются

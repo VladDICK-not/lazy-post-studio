@@ -6,10 +6,12 @@ import {
   formatForTelegramRichHtml,
   formatForThreads,
   getCharacterCount,
+  TitleLevel,
 } from '@/lib/text-helpers';
 
 interface LivePreviewProps {
   title: string;
+  titleLevel?: TitleLevel;
   contentHtml: string;
   threadsCustomText?: string;
   mediaUrl?: string | null;
@@ -17,13 +19,14 @@ interface LivePreviewProps {
 
 export function LivePreview({
   title,
+  titleLevel,
   contentHtml,
   threadsCustomText,
   mediaUrl,
 }: LivePreviewProps) {
   const [platform, setPlatform] = useState<'telegram' | 'threads'>('telegram');
 
-  const tgRichHtml = formatForTelegramRichHtml(title, contentHtml, false);
+  const tgRichHtml = formatForTelegramRichHtml(title, contentHtml, false, titleLevel);
 
   const threadsText = threadsCustomText?.trim()
     ? threadsCustomText.trim()
