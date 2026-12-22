@@ -162,14 +162,14 @@ export function ChannelsManagerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
+      className="anim-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Каналы и ключи"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 max-h-[90vh] flex flex-col"
+        className="anim-modal w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

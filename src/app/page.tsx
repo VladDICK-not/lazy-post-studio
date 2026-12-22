@@ -7,6 +7,9 @@ import {
   Sun,
   Moon,
   Settings2,
+  PenLine,
+  Clock,
+  Eye,
 } from 'lucide-react';
 import { PostComposer } from '@/components/PostComposer';
 import { LivePreview } from '@/components/LivePreview';
@@ -24,6 +27,7 @@ export default function DashboardPage() {
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<'queue' | 'preview'>('queue');
+  const [mobileView, setMobileView] = useState<'editor' | 'queue' | 'preview'>('editor');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   // Live preview state synced with composer
@@ -293,9 +297,13 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Split Workbench */}
-      <main className="flex-1 flex flex-col lg:flex-row w-full lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row w-full pb-16 lg:pb-0 lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
         {/* Left Pane: Editorial Composer Canvas */}
-        <section className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#161618] lg:border-r border-b lg:border-b-0 border-black/[0.08] dark:border-white/[0.08] lg:h-full lg:overflow-y-auto">
+        <section
+          className={`${
+            mobileView === 'editor' ? 'flex' : 'hidden'
+          } lg:flex flex-1 flex-col min-w-0 bg-white dark:bg-[#161618] lg:border-r border-black/[0.08] dark:border-white/[0.08] lg:h-full lg:overflow-y-auto`}
+        >
           <PostComposer
             channels={channels}
             editingPost={editingPost}
@@ -304,29 +312,66 @@ export default function DashboardPage() {
             onPostCreated={() => {
               setEditingPost(null);
               setInspectorTab('queue');
+              setMobileView('queue');
               fetchPosts();
             }}
             onPreviewChange={setPreviewData}
           />
         </section>
 
-        {/* Right Pane: Sticky Inspector (Queue / Preview) */}
-        <aside className="w-full lg:w-[420px] xl:w-[460px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] lg:h-full flex flex-col">
-          {/* Inspector Tabs */}
+        {/* Mobile Queue / Preview View */}
+        {mobileView === 'queue' && (
+          <div className="lg:hidden flex-1 p-4 bg-[#f6f7f9] dark:bg-[#111113] anim-tab-fade">
+            <PostsList
+              posts={posts}
+              isLoading={isLoadingPosts}
+              onRefresh={fetchPosts}
+              onEditPost={(post) => {
+                setEditingPost(post);
+                setMobileView('editor');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
+        )}
+        {mobileView === 'preview' && (
+          <div className="lg:hidden flex-1 p-4 bg-[#f6f7f9] dark:bg-[#111113] anim-tab-fade">
+            <LivePreview
+              title={previewData.title}
+              titleLevel={previewData.titleLevel}
+              contentHtml={previewData.contentHtml}
+              threadsCustomText={previewData.threadsCustomText}
+              mediaUrl={previewData.mediaUrl}
+              telegramChannelName={activeTelegramChannel?.name}
+              threadsChannelName={activeThreadsChannel?.name}
+            />
+          </div>
+        )}
+
+        {/* Right Pane: Desktop Sticky Inspector (Queue / Preview) */}
+        <aside className="hidden lg:flex w-[420px] xl:w-[460px] shrink-0 bg-[#f6f7f9] dark:bg-[#111113] h-full flex-col">
+          {/* Inspector Tabs with sliding bottom indicator */}
           <div
             role="tablist"
             aria-label="Панель инспектора"
-            className="border-b border-black/[0.08] dark:border-white/[0.08] px-5 pt-2.5 flex items-center gap-6 bg-[#f6f7f9] dark:bg-[#111113] shrink-0"
+            className="relative grid grid-cols-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f6f7f9] dark:bg-[#111113] shrink-0"
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-1/2 bg-[#0284c7] dark:bg-[#0ea5e9] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translateX(${inspectorTab === 'preview' ? 100 : 0}%)`,
+              }}
+            />
             <button
               type="button"
               role="tab"
               aria-selected={inspectorTab === 'queue'}
               onClick={() => setInspectorTab('queue')}
-              className={`pb-2.5 text-xs font-medium border-b-2 flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
+              className={`h-11 text-xs font-medium flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer ${
                 inspectorTab === 'queue'
-                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
-                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+                  ? 'text-[#171717] dark:text-[#ededed]'
+                  : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
               }`}
             >
               <span>Очередь</span>
@@ -351,10 +396,10 @@ export default function DashboardPage() {
               role="tab"
               aria-selected={inspectorTab === 'preview'}
               onClick={() => setInspectorTab('preview')}
-              className={`pb-2.5 text-xs font-medium border-b-2 transition-colors duration-150 cursor-pointer ${
+              className={`h-11 text-xs font-medium flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                 inspectorTab === 'preview'
-                  ? 'border-[#0284c7] dark:border-[#0ea5e9] text-[#171717] dark:text-[#ededed]'
-                  : 'border-transparent text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
+                  ? 'text-[#171717] dark:text-[#ededed]'
+                  : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
               }`}
             >
               Предпросмотр
@@ -363,30 +408,64 @@ export default function DashboardPage() {
 
           {/* Scrollable Inspector Body */}
           <div className="flex-1 overflow-y-auto p-4">
-            {inspectorTab === 'queue' ? (
-              <PostsList
-                posts={posts}
-                isLoading={isLoadingPosts}
-                onRefresh={fetchPosts}
-                onEditPost={(post) => {
-                  setEditingPost(post);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            ) : (
-              <LivePreview
-                title={previewData.title}
-                titleLevel={previewData.titleLevel}
-                contentHtml={previewData.contentHtml}
-                threadsCustomText={previewData.threadsCustomText}
-                mediaUrl={previewData.mediaUrl}
-                telegramChannelName={activeTelegramChannel?.name}
-                threadsChannelName={activeThreadsChannel?.name}
-              />
-            )}
+            <div key={inspectorTab} className="anim-tab-fade">
+              {inspectorTab === 'queue' ? (
+                <PostsList
+                  posts={posts}
+                  isLoading={isLoadingPosts}
+                  onRefresh={fetchPosts}
+                  onEditPost={(post) => {
+                    setEditingPost(post);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              ) : (
+                <LivePreview
+                  title={previewData.title}
+                  titleLevel={previewData.titleLevel}
+                  contentHtml={previewData.contentHtml}
+                  threadsCustomText={previewData.threadsCustomText}
+                  mediaUrl={previewData.mediaUrl}
+                  telegramChannelName={activeTelegramChannel?.name}
+                  threadsChannelName={activeThreadsChannel?.name}
+                />
+              )}
+            </div>
           </div>
         </aside>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Навигация"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-black/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-md grid grid-cols-3 pb-[env(safe-area-inset-bottom)]"
+      >
+        {(
+          [
+            { id: 'editor', label: 'Редактор', Icon: PenLine },
+            { id: 'queue', label: `Очередь · ${scheduledCount}`, Icon: Clock },
+            { id: 'preview', label: 'Превью', Icon: Eye },
+          ] as const
+        ).map(({ id, label, Icon }) => {
+          const active = mobileView === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMobileView(id)}
+              aria-current={active ? 'page' : undefined}
+              className={`h-14 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
+                active
+                  ? 'text-[#0284c7] dark:text-[#38bdf8]'
+                  : 'text-[#737373] dark:text-[#85858b]'
+              }`}
+            >
+              <Icon className="w-4 h-4" strokeWidth={active ? 2 : 1.5} />
+              <span className="tabular-nums">{label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

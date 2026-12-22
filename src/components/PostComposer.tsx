@@ -67,6 +67,9 @@ export function PostComposer({
   // Media
   const [mediaUrl, setMediaUrl] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const dragCounterRef = React.useRef(0);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Channels state
   const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>(() =>
@@ -164,10 +167,7 @@ export function PostComposer({
     });
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const uploadImageFile = async (file: File) => {
     setIsUploading(true);
     setErrorMsg(null);
 
@@ -192,6 +192,60 @@ export function PostComposer({
       setErrorMsg(msg);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadImageFile(file);
+    e.target.value = '';
+  };
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    dragCounterRef.current += 1;
+    setIsDraggingFile(true);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+    if (dragCounterRef.current === 0) {
+      setIsDraggingFile(false);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    dragCounterRef.current = 0;
+    setIsDraggingFile(false);
+    const file = Array.from(e.dataTransfer.files).find((f) =>
+      f.type.startsWith('image/')
+    );
+    if (!file) {
+      if (e.dataTransfer.files.length > 0) {
+        setErrorMsg('Поддерживаются только изображения');
+      }
+      return;
+    }
+    await uploadImageFile(file);
+  };
+
+  const getMediaDisplayName = (url: string) => {
+    try {
+      const parsed = new URL(url);
+      const last = parsed.pathname.split('/').filter(Boolean).pop();
+      return last ? decodeURIComponent(last) : 'Изображение прикреплено';
+    } catch {
+      return 'Изображение прикреплено';
     }
   };
 
@@ -325,8 +379,22 @@ export function PostComposer({
   return (
     <div
       onKeyDown={handleComposerKeyDown}
-      className="px-6 py-6 lg:px-10 lg:py-7 w-full max-w-4xl mx-auto flex-1 flex flex-col gap-5"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="relative px-5 py-5 lg:px-10 lg:py-7 w-full max-w-4xl mx-auto flex-1 flex flex-col gap-5"
     >
+      {isDraggingFile && (
+        <div className="anim-backdrop absolute inset-3 z-30 rounded-2xl border-2 border-dashed border-[#0284c7] dark:border-[#0ea5e9] bg-white/90 dark:bg-[#161618]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-2 pointer-events-none">
+          <div className="w-10 h-10 rounded-xl bg-[#0284c7]/10 dark:bg-[#0ea5e9]/15 text-[#0284c7] dark:text-[#38bdf8] flex items-center justify-center">
+            <Upload className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <p className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+            Отпустите изображение, чтобы прикрепить к посту
+          </p>
+        </div>
+      )}
       {editingPost && (
         <div className="p-2.5 rounded-[8px] bg-[#0284c7]/[0.08] dark:bg-[#0ea5e9]/[0.1] border border-[#0284c7]/20 dark:border-[#0ea5e9]/20 text-[#171717] dark:text-[#ededed] text-xs flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -378,7 +446,7 @@ export function PostComposer({
             notifyPreview({ t: e.target.value });
           }}
           placeholder="Заголовок для Telegram (в Threads не отправляется)"
-          className={`flex-1 min-w-0 px-0 py-2 bg-transparent border-0 border-b border-black/[0.12] dark:border-white/[0.12] text-[#171717] dark:text-[#ededed] placeholder-[#a1a1aa] dark:placeholder-[#52525b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-[font-size,border-color,color] duration-200 ease-out ${
+          className={`flex-1 min-w-0 px-0 py-2 bg-transparent border-0 border-b border-black/[0.12] dark:border-white/[0.12] text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#71717a] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-[font-size,border-color,color] duration-200 ease-out ${
             titleLevel === 'h1'
               ? 'text-xl font-semibold'
               : titleLevel === 'h2'
@@ -415,6 +483,7 @@ export function PostComposer({
                 notifyPreview({ level: id });
               }}
               title={label}
+              aria-label={label}
               aria-pressed={titleLevel === id}
               className={`relative z-10 w-8 h-8 flex items-center justify-center rounded-[6px] transition-colors duration-200 cursor-pointer ${
                 titleLevel === id
@@ -592,26 +661,47 @@ export function PostComposer({
             )}
           </div>
 
-          {/* Inline Image Upload / URL */}
+          {/* Clean Image Cover Card / Upload */}
           <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+              disabled={isUploading}
+            />
             {mediaUrl ? (
-              <div className="h-9 flex items-center gap-2 px-2 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08]">
+              <div className="h-11 flex items-center gap-2.5 px-2.5 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={mediaUrl}
-                  alt="Вложение"
-                  className="w-6 h-6 object-cover rounded-[4px] border border-black/[0.08] dark:border-white/[0.08] shrink-0"
+                  alt="Обложка публикации"
+                  className="w-8 h-8 object-cover rounded-[6px] border border-black/[0.08] dark:border-white/[0.08] shrink-0"
                 />
-                <p className="flex-1 min-w-0 text-[11px] text-[#525252] dark:text-[#a1a1a6] truncate font-mono">
-                  {mediaUrl}
-                </p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-[#171717] dark:text-[#ededed] truncate">
+                    {getMediaDisplayName(mediaUrl)}
+                  </p>
+                  <p className="text-[11px] text-[#737373] dark:text-[#85858b] leading-none mt-0.5">
+                    Обложка прикреплена
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="h-7 px-2 rounded-[6px] text-[11px] font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition-colors duration-150 cursor-pointer shrink-0"
+                >
+                  {isUploading ? 'Загрузка' : 'Заменить'}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setMediaUrl('');
                     notifyPreview({ media: '' });
                   }}
-                  className="w-6 h-6 flex items-center justify-center rounded-[5px] text-[#737373] hover:text-[#dc2626] dark:hover:text-[#e5484d] transition-colors duration-150 cursor-pointer shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-[6px] text-[#737373] hover:text-[#dc2626] dark:hover:text-[#e5484d] transition-colors duration-150 cursor-pointer shrink-0"
                   title="Удалить изображение"
                   aria-label="Удалить изображение"
                 >
@@ -620,23 +710,19 @@ export function PostComposer({
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <label className="cursor-pointer shrink-0">
-                  <div className="h-9 flex items-center gap-1.5 px-3 rounded-[8px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] transition-colors duration-150 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
-                    {isUploading ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    )}
-                    <span>{isUploading ? 'Загрузка' : 'Файл'}</span>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                    disabled={isUploading}
-                  />
-                </label>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="h-9 flex items-center gap-1.5 px-3 rounded-[8px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] transition-colors duration-150 text-xs font-medium text-[#525252] dark:text-[#a1a1a6] cursor-pointer shrink-0"
+                >
+                  {isUploading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  )}
+                  <span>{isUploading ? 'Загрузка' : 'Файл'}</span>
+                </button>
 
                 <input
                   type="url"
@@ -646,7 +732,7 @@ export function PostComposer({
                     setMediaUrl(e.target.value);
                     notifyPreview({ media: e.target.value });
                   }}
-                  className="flex-1 min-w-0 h-9 px-3 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
+                  className="flex-1 min-w-0 h-9 px-3 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#71717a] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
                 />
               </div>
             )}

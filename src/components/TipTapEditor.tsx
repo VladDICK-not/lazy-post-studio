@@ -146,9 +146,9 @@ export function TipTapEditor({
   return (
     <div className="flex-1 flex flex-col min-h-0 w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
       {/* Editor Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] shrink-0">
+      <div className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-1 p-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] shrink-0">
         <div
-          className="relative grid grid-cols-3 p-0.5 rounded-[7px] bg-black/[0.05] dark:bg-white/[0.05]"
+          className="relative grid grid-cols-3 p-0.5 rounded-[7px] bg-black/[0.05] dark:bg-white/[0.05] shrink-0"
           role="group"
           aria-label="Стиль абзаца"
         >
@@ -168,6 +168,7 @@ export function TipTapEditor({
                 : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
             }`}
             aria-pressed={headingIndex === 0}
+            aria-label="Обычный текст"
             title="Обычный текст"
           >
             <Type className="w-4 h-4" strokeWidth={1.5} />
@@ -182,6 +183,7 @@ export function TipTapEditor({
                 : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
             }`}
             aria-pressed={headingIndex === 1}
+            aria-label="Подзаголовок H2"
             title="Подзаголовок H2"
           >
             <Heading2 className="w-4 h-4" strokeWidth={1.5} />
@@ -196,19 +198,21 @@ export function TipTapEditor({
                 : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
             }`}
             aria-pressed={headingIndex === 2}
+            aria-label="Подзаголовок H3"
             title="Подзаголовок H3"
           >
             <Heading3 className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1 shrink-0" />
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={btnClass(editor.isActive('bold'))}
+          className={`${btnClass(editor.isActive('bold'))} shrink-0`}
           aria-pressed={editor.isActive('bold')}
+          aria-label="Жирный"
           title="Жирный"
         >
           <Bold className="w-4 h-4" strokeWidth={1.5} />
@@ -217,8 +221,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={btnClass(editor.isActive('italic'))}
+          className={`${btnClass(editor.isActive('italic'))} shrink-0`}
           aria-pressed={editor.isActive('italic')}
+          aria-label="Курсив"
           title="Курсив"
         >
           <Italic className="w-4 h-4" strokeWidth={1.5} />
@@ -227,8 +232,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleUnderline().run()}
-          className={btnClass(editor.isActive('underline'))}
+          className={`${btnClass(editor.isActive('underline'))} shrink-0`}
           aria-pressed={editor.isActive('underline')}
+          aria-label="Подчёркнутый"
           title="Подчёркнутый"
         >
           <UnderlineIcon className="w-4 h-4" strokeWidth={1.5} />
@@ -237,8 +243,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
-          className={btnClass(editor.isActive('strike'))}
+          className={`${btnClass(editor.isActive('strike'))} shrink-0`}
           aria-pressed={editor.isActive('strike')}
+          aria-label="Зачёркнутый"
           title="Зачёркнутый"
         >
           <Strikethrough className="w-4 h-4" strokeWidth={1.5} />
@@ -247,20 +254,22 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleSpoiler().run()}
-          className={btnClass(editor.isActive('spoiler'))}
+          className={`${btnClass(editor.isActive('spoiler'))} shrink-0`}
           aria-pressed={editor.isActive('spoiler')}
+          aria-label="Спойлер (Telegram)"
           title="Спойлер (Telegram)"
         >
           <EyeOff className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1 shrink-0" />
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleCode().run()}
-          className={btnClass(editor.isActive('code'))}
+          className={`${btnClass(editor.isActive('code'))} shrink-0`}
           aria-pressed={editor.isActive('code')}
+          aria-label="Моноширинный код"
           title="Моноширинный код"
         >
           <Code className="w-4 h-4" strokeWidth={1.5} />
@@ -269,20 +278,22 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-          className={btnClass(editor.isActive('codeBlock'))}
+          className={`${btnClass(editor.isActive('codeBlock'))} shrink-0`}
           aria-pressed={editor.isActive('codeBlock')}
+          aria-label="Блок кода"
           title="Блок кода"
         >
           <SquareCode className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1 shrink-0" />
 
         <button
           type="button"
           onClick={setLink}
-          className={btnClass(editor.isActive('link'))}
+          className={`${btnClass(editor.isActive('link'))} shrink-0`}
           aria-pressed={editor.isActive('link')}
+          aria-label="Ссылка"
           title="Ссылка"
         >
           <LinkIcon className="w-4 h-4" strokeWidth={1.5} />
@@ -291,8 +302,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={btnClass(editor.isActive('bulletList'))}
+          className={`${btnClass(editor.isActive('bulletList'))} shrink-0`}
           aria-pressed={editor.isActive('bulletList')}
+          aria-label="Маркированный список"
           title="Маркированный список"
         >
           <List className="w-4 h-4" strokeWidth={1.5} />
@@ -301,8 +313,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={btnClass(editor.isActive('orderedList'))}
+          className={`${btnClass(editor.isActive('orderedList'))} shrink-0`}
           aria-pressed={editor.isActive('orderedList')}
+          aria-label="Нумерованный список"
           title="Нумерованный список"
         >
           <ListOrdered className="w-4 h-4" strokeWidth={1.5} />
@@ -311,8 +324,9 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={btnClass(editor.isActive('blockquote'))}
+          className={`${btnClass(editor.isActive('blockquote'))} shrink-0`}
           aria-pressed={editor.isActive('blockquote')}
+          aria-label="Цитата"
           title="Цитата"
         >
           <Quote className="w-4 h-4" strokeWidth={1.5} />
@@ -321,18 +335,20 @@ export function TipTapEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          className={btnClass(false)}
+          className={`${btnClass(false)} shrink-0`}
+          aria-label="Разделитель"
           title="Разделитель"
         >
           <Minus className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1 shrink-0" />
 
         <button
           type="button"
           onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-          className={btnClass(false)}
+          className={`${btnClass(false)} shrink-0`}
+          aria-label="Очистить форматирование"
           title="Очистить форматирование"
         >
           <RotateCcw className="w-4 h-4" strokeWidth={1.5} />

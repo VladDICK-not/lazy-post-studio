@@ -210,7 +210,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
       {/* Floating Interactive Popover */}
       {isOpen && (
-        <div className="absolute bottom-full right-0 mb-2 z-50 w-full sm:w-80 rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+        <div className="anim-popover absolute bottom-full left-0 right-0 sm:left-auto sm:right-0 mb-2 z-50 sm:w-80 rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
           {/* Month Header Navigation */}
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">

@@ -143,6 +143,83 @@ html.theme-transitioning * {
   }
 }
 
+/* Motion primitives (GPU-only transform + opacity) */
+@keyframes animBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes animModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes animPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes animTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-backdrop {
+  animation: animBackdropIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-modal {
+  animation: animModalIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-popover {
+  animation: animPopoverIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-tab-fade {
+  animation: animTabFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-backdrop,
+  .anim-modal,
+  .anim-popover,
+  .anim-tab-fade {
+    animation: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* TipTap Editor Styles */
 .tiptap {
   outline: none;
