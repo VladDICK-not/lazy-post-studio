@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, ArrowRight, Loader2, KeyRound } from 'lucide-react';
+import { Lock, ArrowRight, Loader2, Layers } from 'lucide-react';
 
 interface LoginModalProps {
   onSuccess: () => void;
@@ -28,7 +28,7 @@ export function LoginModal({ onSuccess }: LoginModalProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Неверный мастер-пароль');
+        throw new Error(data.error || 'Неверный пароль');
       }
 
       onSuccess();
@@ -41,55 +41,53 @@ export function LoginModal({ onSuccess }: LoginModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 dark:bg-black/80 backdrop-blur-md">
-      <div className="w-full max-w-sm rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-7 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6">
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 dark:bg-sky-500/20 dark:text-sky-400 border border-sky-500/30 flex items-center justify-center mb-3 shadow-inner">
-            <KeyRound className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-[8px] bg-[#171717] dark:bg-[#ededed] text-[#fafafa] dark:text-[#141415] flex items-center justify-center mb-4">
+            <Layers className="w-4 h-4" strokeWidth={1.5} />
           </div>
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white tracking-tight">
+          <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
             Lazy-Post Studio
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Введите мастер-пароль для доступа к управлению публикациями
+          <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
+            Введите пароль для доступа к публикациям
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs text-center font-medium">
+          <div className="mb-4 p-3 rounded-[8px] bg-[#dc2626]/[0.08] dark:bg-[#e5484d]/[0.1] border border-[#dc2626]/20 dark:border-[#e5484d]/20 text-[#dc2626] dark:text-[#e5484d] text-xs text-center font-medium">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <div className="relative">
-              <input
-                type="password"
-                autoFocus
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Мастер-пароль..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/10 transition-all font-mono"
-              />
-              <Lock className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3.5" />
-            </div>
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-1.5 text-center">
-              (По умолчанию в файле .env установлен: <span className="font-mono text-zinc-600 dark:text-zinc-400">admin123</span>)
-            </p>
+          <div className="relative">
+            <input
+              type="password"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Пароль"
+              className="w-full h-10 pl-10 pr-4 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] text-sm focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] font-mono transition-colors duration-150"
+            />
+            <Lock
+              className="w-4 h-4 text-[#737373] dark:text-[#85858b] absolute left-3 top-3"
+              strokeWidth={1.5}
+            />
           </div>
 
           <button
             type="submit"
             disabled={isLoading || !password}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-xs shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+            className="w-full h-10 flex items-center justify-center gap-2 px-4 rounded-[8px] bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415] font-medium text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
             ) : (
               <>
                 <span>Войти</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </>
             )}
           </button>

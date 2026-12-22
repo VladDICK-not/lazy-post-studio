@@ -9,7 +9,6 @@ import {
   Trash2,
   Check,
   Loader2,
-  Settings,
   Pencil,
 } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
@@ -33,7 +32,6 @@ export function ChannelsManagerModal({
   const [deleteChannelId, setDeleteChannelId] = useState<string | null>(null);
   const [platform, setPlatform] = useState<PlatformType>('telegram');
 
-  // Form state
   const [name, setName] = useState('');
   const [telegramChannelId, setTelegramChannelId] = useState('');
   const [telegramBotToken, setTelegramBotToken] = useState('');
@@ -76,7 +74,7 @@ export function ChannelsManagerModal({
     }
 
     if (platform === 'telegram' && !telegramChannelId.trim()) {
-      setErrorMsg('Укажите ID или логин Telegram-канала (например: @my_channel или -100...)');
+      setErrorMsg('Укажите ID или логин Telegram-канала (@my_channel или -100...)');
       return;
     }
 
@@ -136,10 +134,6 @@ export function ChannelsManagerModal({
     }
   };
 
-  const handleDelete = (id: string) => {
-    setDeleteChannelId(id);
-  };
-
   const handleToggleActive = async (channel: Channel) => {
     try {
       const res = await fetch(`/api/channels/${channel.id}`, {
@@ -156,62 +150,59 @@ export function ChannelsManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 dark:bg-black/80 backdrop-blur-md">
-      <div className="w-full max-w-xl rounded-3xl border border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a] p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm">
+      <div className="w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-[#33353e] mb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 flex items-center justify-center">
-              <Settings className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
-                Подключенные каналы и ключи
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Добавляйте Telegram-каналы и Threads-аккаунты для мульти-постинга
-              </p>
-            </div>
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-5">
+          <div>
+            <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+              Каналы и ключи
+            </h2>
+            <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
+              Подключённые Telegram-каналы и профили Threads
+            </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#2c2d36] transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-[8px] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150 cursor-pointer"
+            aria-label="Закрыть"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="mb-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-medium">
+          <div className="mb-4 p-3 rounded-[8px] bg-[#dc2626]/[0.08] dark:bg-[#e5484d]/[0.1] border border-[#dc2626]/20 dark:border-[#e5484d]/20 text-[#dc2626] dark:text-[#e5484d] text-xs font-medium">
             {errorMsg}
           </div>
         )}
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-          {/* Add Channel Button / Form Toggle */}
+        <div className="flex-1 overflow-y-auto space-y-4">
           {!isAdding ? (
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-dashed border-zinc-300 dark:border-[#33353e] bg-zinc-50/70 hover:bg-zinc-100 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-all cursor-pointer shadow-2xs"
+              className="w-full h-10 flex items-center justify-center gap-2 px-4 rounded-[8px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] text-xs font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-sky-500" />
-              <span>Добавить новый канал или аккаунт</span>
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
+              <span>Добавить канал</span>
             </button>
           ) : (
-            /* Add Channel Card */
-            <form onSubmit={handleSave} className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] space-y-3.5 shadow-2xs">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-200/60 dark:border-[#33353e]/60">
-                <span className="text-xs font-bold text-zinc-900 dark:text-white">
-                  {editingChannelId ? 'Редактировать канал' : 'Новый канал'}
+            <form
+              onSubmit={handleSave}
+              className="p-4 rounded-xl bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] space-y-4"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
+                <span className="text-xs font-medium text-[#171717] dark:text-[#ededed]">
+                  {editingChannelId ? 'Редактирование канала' : 'Новый канал'}
                 </span>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                  className="text-xs text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
                 >
                   Отмена
                 </button>
@@ -219,33 +210,33 @@ export function ChannelsManagerModal({
 
               {/* Platform Selector */}
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
                   Платформа
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setPlatform('telegram')}
-                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+                    className={`h-8 flex items-center justify-center gap-2 rounded-[6px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
                       platform === 'telegram'
-                        ? 'bg-sky-500 text-white border-sky-500 shadow-xs'
-                        : 'bg-white dark:bg-[#22232a] border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                        : 'text-[#737373] dark:text-[#85858b] border border-transparent'
                     }`}
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className="w-4 h-4" strokeWidth={1.5} />
                     Telegram
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPlatform('threads')}
-                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+                    className={`h-8 flex items-center justify-center gap-2 rounded-[6px] text-xs font-medium transition-colors duration-150 cursor-pointer ${
                       platform === 'threads'
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-zinc-900 dark:border-white shadow-xs'
-                        : 'bg-white dark:bg-[#22232a] border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                        : 'text-[#737373] dark:text-[#85858b] border border-transparent'
                     }`}
                   >
-                    <AtSign className="w-3.5 h-3.5" />
+                    <AtSign className="w-4 h-4" strokeWidth={1.5} />
                     Threads
                   </button>
                 </div>
@@ -253,76 +244,76 @@ export function ChannelsManagerModal({
 
               {/* Friendly Name */}
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                  Название канала / профиля <span className="text-sky-500">*</span>
+                <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-1">
+                  Название
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={platform === 'telegram' ? 'Например: IT Новости или Личный блог' : 'Например: @vlad_daily или @crypto_feed'}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50"
+                  placeholder={platform === 'telegram' ? 'Название канала' : '@username'}
+                  className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
                 />
               </div>
 
-              {/* Telegram Fields */}
               {platform === 'telegram' && (
                 <>
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                      ID или логин канала (@channel_name) <span className="text-sky-500">*</span>
+                    <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-1">
+                      ID или логин канала
                     </label>
                     <input
                       type="text"
                       value={telegramChannelId}
                       onChange={(e) => setTelegramChannelId(e.target.value)}
                       placeholder="@my_channel или -100123456789"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 font-mono"
+                      className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] font-mono transition-colors duration-150"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1 flex items-center justify-between">
+                    <label className="flex items-center justify-between text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-1">
                       <span>Токен бота Telegram</span>
-                      <span className="text-[10px] text-zinc-400">(опционально)</span>
+                      <span className="text-[#737373] dark:text-[#85858b] font-normal">
+                        опционально
+                      </span>
                     </label>
                     <input
                       type="password"
                       value={telegramBotToken}
                       onChange={(e) => setTelegramBotToken(e.target.value)}
-                      placeholder="Оставьте пустым, чтобы использовать дефолтный бот из .env"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 font-mono"
+                      placeholder="Пусто — используется токен по умолчанию"
+                      className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] font-mono transition-colors duration-150"
                     />
                   </div>
                 </>
               )}
 
-              {/* Threads Fields */}
               {platform === 'threads' && (
                 <>
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                      Threads User ID <span className="text-sky-500">*</span>
+                    <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-1">
+                      Threads User ID
                     </label>
                     <input
                       type="text"
                       value={threadsUserId}
                       onChange={(e) => setThreadsUserId(e.target.value)}
-                      placeholder="Числовой или буквенный ID из Meta Developers"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 font-mono"
+                      placeholder="ID профиля из Meta Developers"
+                      className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] font-mono transition-colors duration-150"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                      Threads Access Token <span className="text-sky-500">*</span>
+                    <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-1">
+                      Threads Access Token
                     </label>
                     <input
                       type="password"
                       value={threadsAccessToken}
                       onChange={(e) => setThreadsAccessToken(e.target.value)}
                       placeholder="THQW..."
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 font-mono"
+                      className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] font-mono transition-colors duration-150"
                     />
                   </div>
                 </>
@@ -331,13 +322,13 @@ export function ChannelsManagerModal({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-xs shadow-md shadow-sky-500/20 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full h-9 flex items-center justify-center gap-2 px-4 rounded-[8px] bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415] font-medium text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
               >
                 {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
                 ) : (
                   <>
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4" strokeWidth={1.5} />
                     <span>{editingChannelId ? 'Сохранить изменения' : 'Сохранить канал'}</span>
                   </>
                 )}
@@ -346,86 +337,86 @@ export function ChannelsManagerModal({
           )}
 
           {/* List of Connected Channels */}
-          <div className="space-y-2.5 pt-1">
-            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              Ваши каналы ({channels.length})
-            </span>
+          <div className="space-y-2 pt-2">
+            <div className="flex items-center gap-2 text-xs text-[#737373] dark:text-[#85858b]">
+              <span>Подключённые каналы</span>
+              <span className="font-mono tabular-nums">{channels.length}</span>
+            </div>
 
             {channels.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-center">
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-                  Пока не добавлено ни одного канала
+              <div className="p-6 rounded-xl bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-center">
+                <p className="text-xs text-[#525252] dark:text-[#a1a1a6] font-medium">
+                  Каналов пока нет
                 </p>
-                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
-                  Нажмите кнопку выше, чтобы привязать свои Telegram-каналы или аккаунты Threads.
+                <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
+                  Добавьте Telegram-канал или профиль Threads.
                 </p>
               </div>
             ) : (
               channels.map((ch) => (
                 <div
                   key={ch.id}
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] shadow-2xs group transition-all"
+                  className="flex items-center justify-between gap-3 p-4 rounded-xl bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        ch.platform === 'telegram'
-                          ? 'bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400'
-                          : 'bg-zinc-200 text-zinc-800 dark:bg-white/10 dark:text-white'
-                      }`}
-                    >
+                    <div className="w-8 h-8 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] flex items-center justify-center shrink-0">
                       {ch.platform === 'telegram' ? (
-                        <Send className="w-4 h-4" />
+                        <Send className="w-4 h-4" strokeWidth={1.5} />
                       ) : (
-                        <AtSign className="w-4 h-4" />
+                        <AtSign className="w-4 h-4" strokeWidth={1.5} />
                       )}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                        <span className="text-xs font-medium text-[#171717] dark:text-[#ededed] truncate">
                           {ch.name}
                         </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-200/80 dark:bg-[#2c2d36] text-zinc-600 dark:text-zinc-300">
+                        <span className="text-xs font-mono text-[#737373] dark:text-[#85858b]">
                           {ch.platform}
                         </span>
                       </div>
-                      <p className="text-[11px] text-zinc-400 dark:text-zinc-500 truncate font-mono mt-0.5">
+                      <p className="text-xs text-[#737373] dark:text-[#85858b] truncate font-mono tabular-nums mt-1">
                         {ch.platform === 'telegram'
-                          ? ch.telegram_channel_id || 'Дефолтный канал'
-                          : `ID: ${ch.threads_user_id || 'Не указан'}`}
+                          ? ch.telegram_channel_id || 'Канал по умолчанию'
+                          : ch.threads_user_id || 'ID не указан'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleActive(ch)}
-                      className={`text-[11px] px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
-                        ch.is_active
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                          : 'bg-zinc-200 dark:bg-[#2c2d36] text-zinc-500'
-                      }`}
+                      className="h-7 px-2 rounded-[6px] flex items-center gap-2 text-xs font-medium border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] transition-colors duration-150 cursor-pointer"
                     >
-                      {ch.is_active ? 'Активен' : 'Отключен'}
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          ch.is_active
+                            ? 'bg-[#16a34a] dark:bg-[#4cc38a]'
+                            : 'bg-[#737373] dark:bg-[#85858b]'
+                        }`}
+                      />
+                      <span>{ch.is_active ? 'Активен' : 'Отключён'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleStartEdit(ch)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-sky-500 hover:bg-sky-50 dark:hover:bg-[#2c2d36] transition-colors cursor-pointer"
-                      title="Редактировать канал"
+                      className="w-7 h-7 flex items-center justify-center rounded-[6px] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150 cursor-pointer"
+                      title="Редактировать"
+                      aria-label="Редактировать"
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Pencil className="w-4 h-4" strokeWidth={1.5} />
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => handleDelete(ch.id)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-[#2c2d36] transition-colors cursor-pointer"
-                      title="Удалить канал"
+                      onClick={() => setDeleteChannelId(ch.id)}
+                      className="w-7 h-7 flex items-center justify-center rounded-[6px] text-[#737373] dark:text-[#85858b] hover:text-[#dc2626] dark:hover:text-[#e5484d] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150 cursor-pointer"
+                      title="Удалить"
+                      aria-label="Удалить"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -435,17 +426,17 @@ export function ChannelsManagerModal({
         </div>
 
         {/* Footer info */}
-        <div className="pt-4 border-t border-zinc-100 dark:border-[#33353e] text-center">
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
-            Каналы сохраняются в вашей базе данных Supabase и доступны для выбора при создании каждого поста.
+        <div className="pt-4 mt-4 border-t border-black/[0.08] dark:border-white/[0.08] text-center">
+          <p className="text-xs text-[#737373] dark:text-[#85858b]">
+            Данные каналов хранятся в Supabase.
           </p>
         </div>
       </div>
 
       <ConfirmModal
         isOpen={Boolean(deleteChannelId)}
-        title="Удалить канал?"
-        description="Вы уверены, что хотите удалить этот канал из списка подключенных каналов? Это действие нельзя отменить."
+        title="Удалить канал"
+        description="Канал будет удалён из списка подключённых без возможности восстановления."
         confirmText="Удалить"
         cancelText="Отмена"
         isDanger={true}

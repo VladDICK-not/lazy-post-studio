@@ -15,6 +15,8 @@ interface LivePreviewProps {
   contentHtml: string;
   threadsCustomText?: string;
   mediaUrl?: string | null;
+  telegramChannelName?: string;
+  threadsChannelName?: string;
 }
 
 export function LivePreview({
@@ -23,6 +25,8 @@ export function LivePreview({
   contentHtml,
   threadsCustomText,
   mediaUrl,
+  telegramChannelName,
+  threadsChannelName,
 }: LivePreviewProps) {
   const [platform, setPlatform] = useState<'telegram' | 'threads'>('telegram');
 
@@ -35,36 +39,41 @@ export function LivePreview({
   const threadsCharCount = getCharacterCount(threadsText);
   const isOverThreadsLimit = threadsCharCount > 500;
 
+  const tgDisplayName = telegramChannelName?.trim() || 'Telegram-канал';
+  const thDisplayName = threadsChannelName?.trim() || 'Threads';
+  const tgInitial = tgDisplayName.slice(0, 2).toUpperCase();
+  const thInitial = thDisplayName.replace(/^@/, '').slice(0, 2).toUpperCase();
+
   return (
-    <div className="flex flex-col h-full rounded-3xl border border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a] p-5 shadow-sm dark:shadow-md transition-colors">
+    <div className="flex flex-col rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150">
       {/* Platform Switcher Header */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-zinc-100 dark:border-[#33353e] mb-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-          Предпросмотр поста
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-4">
+        <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
+          Предпросмотр
         </span>
-        <div className="flex p-1 rounded-xl bg-zinc-100 dark:bg-[#1c1d23] border border-zinc-200/80 dark:border-[#33353e] text-xs">
+        <div className="flex p-1 gap-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-xs">
           <button
             type="button"
             onClick={() => setPlatform('telegram')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer ${
+            className={`h-7 flex items-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
               platform === 'telegram'
-                ? 'bg-sky-500 text-white shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
             }`}
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
             Telegram
           </button>
           <button
             type="button"
             onClick={() => setPlatform('threads')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer ${
+            className={`h-7 flex items-center gap-2 px-3 rounded-[6px] font-medium transition-colors duration-150 cursor-pointer ${
               platform === 'threads'
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
             }`}
           >
-            <AtSign className="w-3.5 h-3.5" />
+            <AtSign className="w-3.5 h-3.5" strokeWidth={1.5} />
             Threads
           </button>
         </div>
@@ -72,72 +81,73 @@ export function LivePreview({
 
       {/* Telegram Live View */}
       {platform === 'telegram' && (
-        <div className="flex-1 flex flex-col justify-start">
-          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200/80 dark:border-[#33353e] shadow-2xs max-w-md w-full mx-auto">
-            {/* Telegram Channel Info */}
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold flex items-center justify-center text-xs border border-sky-500/30">
-                TG
-              </div>
-              <div>
-                <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 leading-tight">
-                  Ваш Telegram-канал
-                </p>
-                <p className="text-[11px] text-zinc-400 dark:text-zinc-500">публичный канал</p>
-              </div>
+        <div className="p-4 rounded-xl bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] w-full">
+          {/* Telegram Channel Info */}
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-full bg-[#f4f4f5] dark:bg-[#232325] text-[#171717] dark:text-[#ededed] font-medium flex items-center justify-center text-xs border border-black/[0.08] dark:border-white/[0.08] shrink-0">
+              {tgInitial}
             </div>
-
-            {/* Media Image */}
-            {mediaUrl && (
-              <div className="mb-3 rounded-xl overflow-hidden border border-zinc-200 dark:border-[#33353e] bg-zinc-100 dark:bg-zinc-900 aspect-video max-h-52 relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={mediaUrl}
-                  alt="Post attachment"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-
-            {/* Content Body */}
-            {tgRichHtml ? (
-              <div
-                className="tg-preview text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed break-words"
-                dangerouslySetInnerHTML={{ __html: tgRichHtml }}
-              />
-            ) : (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
-                Текст появится здесь по мере ввода...
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-[#171717] dark:text-[#ededed] leading-4 truncate">
+                {tgDisplayName}
               </p>
-            )}
-
-            <div className="flex justify-end items-center gap-1 mt-3 pt-2 text-[10px] text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/60 dark:border-[#33353e]/60">
-              <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-              <span className="text-sky-500 font-semibold">✓✓</span>
+              <p className="text-xs text-[#737373] dark:text-[#85858b] leading-4">
+                Telegram-канал
+              </p>
             </div>
+          </div>
+
+          {/* Media Image */}
+          {mediaUrl && (
+            <div className="mb-3 rounded-[8px] overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] aspect-video max-h-52 relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={mediaUrl}
+                alt="Вложение к посту"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          {/* Content Body */}
+          {tgRichHtml ? (
+            <div
+              className="tg-preview text-sm text-[#171717] dark:text-[#ededed] leading-relaxed break-words"
+              dangerouslySetInnerHTML={{ __html: tgRichHtml }}
+            />
+          ) : (
+            <p className="text-xs text-[#737373] dark:text-[#85858b]">
+              Здесь появится текст публикации
+            </p>
+          )}
+
+          <div className="flex justify-end items-center gap-2 mt-4 pt-2 text-xs text-[#737373] dark:text-[#85858b] border-t border-black/[0.08] dark:border-white/[0.08] font-mono tabular-nums">
+            <span>{new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="text-[#0284c7] dark:text-[#0ea5e9]">✓✓</span>
           </div>
         </div>
       )}
 
       {/* Threads Live View */}
       {platform === 'threads' && (
-        <div className="flex-1 flex flex-col justify-start">
-          {/* Threads Character Counter Alert */}
-          <div className="mb-3 flex items-center justify-between text-xs px-1">
-            <span className="text-zinc-500 dark:text-zinc-400 font-medium">Лимит Threads:</span>
-            <div className="flex items-center gap-1.5">
+        <div className="space-y-3">
+          {/* Threads Character Counter */}
+          <div className="flex items-center justify-between text-xs px-1">
+            <span className="text-[#737373] dark:text-[#85858b]">Лимит Threads</span>
+            <div className="flex items-center gap-2">
               {isOverThreadsLimit && (
-                <span className="flex items-center gap-1 text-rose-500 font-semibold">
-                  <AlertTriangle className="w-3.5 h-3.5" /> Превышен лимит!
+                <span className="flex items-center gap-1 text-[#dc2626] dark:text-[#e5484d] font-medium">
+                  <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  Превышен лимит
                 </span>
               )}
               <span
-                className={`font-mono text-xs px-2.5 py-0.5 rounded-full ${
+                className={`font-mono tabular-nums text-xs ${
                   isOverThreadsLimit
-                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                    ? 'text-[#dc2626] dark:text-[#e5484d] font-medium'
                     : threadsCharCount > 450
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                    : 'bg-zinc-100 dark:bg-[#1c1d23] text-zinc-600 dark:text-zinc-300 font-medium border border-zinc-200/80 dark:border-[#33353e]'
+                    ? 'text-[#d97706] dark:text-[#f59e0b]'
+                    : 'text-[#737373] dark:text-[#85858b]'
                 }`}
               >
                 {threadsCharCount} / 500
@@ -145,57 +155,48 @@ export function LivePreview({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200/90 dark:border-[#33353e] shadow-2xs max-w-md w-full mx-auto">
-            {/* Threads User Header */}
+          <div className="p-4 rounded-xl bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] w-full">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-full bg-zinc-200 dark:bg-[#2c2d36] text-zinc-800 dark:text-zinc-200 flex items-center justify-center font-bold text-xs ring-1 ring-zinc-300 dark:ring-[#33353e]">
-                TH
+              <div className="w-8 h-8 rounded-full bg-[#f4f4f5] dark:bg-[#232325] text-[#171717] dark:text-[#ededed] flex items-center justify-center font-medium text-xs border border-black/[0.08] dark:border-white/[0.08] shrink-0">
+                {thInitial}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight">
-                      your_threads_profile
-                    </span>
-                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500">• 1m</span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[#171717] dark:text-[#ededed] truncate">
+                    {thDisplayName}
+                  </span>
+                  <span className="text-xs text-[#737373] dark:text-[#85858b] font-mono tabular-nums">
+                    1м
+                  </span>
                 </div>
 
                 {/* Post Content */}
-                <div className="mt-2 text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap break-words">
+                <div className="mt-2 text-sm text-[#171717] dark:text-[#ededed] leading-relaxed whitespace-pre-wrap break-words">
                   {threadsText || (
-                    <span className="text-zinc-400 dark:text-zinc-500 italic">
-                      Текст поста для Threads...
+                    <span className="text-xs text-[#737373] dark:text-[#85858b]">
+                      Здесь появится текст для Threads
                     </span>
                   )}
                 </div>
 
                 {/* Media Image */}
                 {mediaUrl && (
-                  <div className="mt-3 rounded-2xl overflow-hidden border border-zinc-200 dark:border-[#33353e] bg-zinc-100 dark:bg-zinc-900 max-h-56">
+                  <div className="mt-3 rounded-[8px] overflow-hidden border border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325] max-h-56">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={mediaUrl}
-                      alt="Post media"
+                      alt="Вложение к посту"
                       className="w-full h-full object-cover"
                     />
                   </div>
                 )}
 
                 {/* Action Icons */}
-                <div className="flex items-center gap-4 mt-4 text-zinc-400 dark:text-zinc-500 text-xs">
-                  <button type="button" className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer">
-                    <Heart className="w-4 h-4" />
-                  </button>
-                  <button type="button" className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer">
-                    <MessageCircle className="w-4 h-4" />
-                  </button>
-                  <button type="button" className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer">
-                    <Repeat2 className="w-4 h-4" />
-                  </button>
-                  <button type="button" className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer">
-                    <Share className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center gap-4 mt-4 text-[#737373] dark:text-[#85858b]">
+                  <Heart className="w-4 h-4" strokeWidth={1.5} />
+                  <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+                  <Repeat2 className="w-4 h-4" strokeWidth={1.5} />
+                  <Share className="w-4 h-4" strokeWidth={1.5} />
                 </div>
               </div>
             </div>

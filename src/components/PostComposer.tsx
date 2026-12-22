@@ -10,8 +10,6 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  Sparkles,
-  Rocket,
   Loader2,
   Settings2,
   Check,
@@ -74,11 +72,9 @@ export function PostComposer({
   const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>(() =>
     channels.map((c) => c.id)
   );
-  // Fallback defaults if no custom channels added yet
   const [publishToTelegram, setPublishToTelegram] = useState(true);
   const [publishToThreads, setPublishToThreads] = useState(true);
 
-  // Keep selected channels in sync if channels list updates
   React.useEffect(() => {
     if (channels.length > 0 && selectedChannelIds.length === 0) {
       setSelectedChannelIds(channels.map((c) => c.id));
@@ -108,7 +104,6 @@ export function PostComposer({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Sync state if editing post changes
   React.useEffect(() => {
     if (editingPost) {
       const extractedLevel = extractTitleLevel(editingPost.content_html || '');
@@ -152,7 +147,6 @@ export function PostComposer({
     }
   };
 
-  // Update live preview in parent
   const notifyPreview = (updated: {
     t?: string;
     level?: TitleLevel;
@@ -170,7 +164,6 @@ export function PostComposer({
     });
   };
 
-  // Image Upload handler
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -202,7 +195,6 @@ export function PostComposer({
     }
   };
 
-  // Quick preset dates
   const handleQuickPreset = (minutesFromNow: number, specificHour?: number) => {
     const d = new Date();
     if (specificHour !== undefined) {
@@ -257,11 +249,11 @@ export function PostComposer({
         : publishToThreads;
 
     if (willPublishTelegram && !title.trim()) {
-      setErrorMsg('Пожалуйста, укажите заголовок новости для Telegram');
+      setErrorMsg('Укажите заголовок новости для Telegram');
       return;
     }
     if (!contentHtml.trim() || contentHtml === '<p></p>') {
-      setErrorMsg('Пожалуйста, введите текст новости');
+      setErrorMsg('Введите текст новости');
       return;
     }
 
@@ -303,14 +295,13 @@ export function PostComposer({
         throw new Error(data.error);
       }
 
-      // Reset form on success
       handleResetForm();
       setSuccessMsg(
         publishNow
-          ? 'Пост успешно опубликован в выбранные каналы!'
+          ? 'Пост опубликован'
           : editingPost
-          ? 'Изменения в публикации успешно сохранены!'
-          : 'Пост успешно запланирован!'
+          ? 'Изменения сохранены'
+          : 'Пост запланирован'
       );
       setTimeout(() => setSuccessMsg(null), 6000);
 
@@ -329,17 +320,14 @@ export function PostComposer({
   const threadsChars = getCharacterCount(effectiveThreadsText);
 
   return (
-    <div className="rounded-3xl border border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a] p-6 shadow-sm dark:shadow-md transition-colors">
-      <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-[#33353e] mb-5">
+    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6 transition-colors duration-150">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08] mb-6">
         <div>
-          <h2 className="text-sm font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
-              <Sparkles className="w-3.5 h-3.5" />
-            </span>
-            Создать публикацию
+          <h2 className="text-base font-medium text-[#171717] dark:text-[#ededed]">
+            Новая публикация
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Заполните новость, настройте каналы и запланируйте время выхода
+          <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
+            Текст, медиа, каналы и время выхода
           </p>
         </div>
 
@@ -347,25 +335,27 @@ export function PostComposer({
           <button
             type="button"
             onClick={handleResetForm}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#1c1d23] border border-zinc-200/80 dark:border-[#33353e] transition-all cursor-pointer"
-            title="Очистить поля и начать заново"
+            className="h-8 flex items-center gap-2 px-3 rounded-[8px] text-xs font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150 cursor-pointer"
+            title="Очистить поля"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
             <span>Очистить</span>
           </button>
         )}
       </div>
 
       {editingPost && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-800 dark:text-sky-300 text-xs font-medium flex items-center justify-between animate-in fade-in">
-          <div className="flex items-center gap-2">
-            <Pencil className="w-4 h-4 text-sky-500 shrink-0" />
-            <span>Редактирование публикации: <b className="text-zinc-900 dark:text-white">{editingPost.title}</b></span>
+        <div className="mb-4 p-3 rounded-[8px] bg-[#0284c7]/[0.08] dark:bg-[#0ea5e9]/[0.1] border border-[#0284c7]/20 dark:border-[#0ea5e9]/20 text-[#171717] dark:text-[#ededed] text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Pencil className="w-4 h-4 text-[#0284c7] dark:text-[#0ea5e9] shrink-0" strokeWidth={1.5} />
+            <span className="truncate">
+              Редактирование: <span className="font-medium">{editingPost.title || 'Без заголовка'}</span>
+            </span>
           </div>
           <button
             type="button"
             onClick={handleResetForm}
-            className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#0284c7] dark:text-[#0ea5e9] hover:underline cursor-pointer shrink-0"
           >
             Отменить
           </button>
@@ -373,23 +363,24 @@ export function PostComposer({
       )}
 
       {successMsg && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-between animate-in fade-in">
+        <div className="mb-4 p-3 rounded-[8px] bg-[#16a34a]/[0.08] dark:bg-[#4cc38a]/[0.1] border border-[#16a34a]/20 dark:border-[#4cc38a]/20 text-[#16a34a] dark:text-[#4cc38a] text-xs font-medium flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+            <Check className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>{successMsg}</span>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMsg(null)}
-            className="p-1 rounded-lg text-emerald-600/60 hover:text-emerald-600 dark:text-emerald-400/60 dark:hover:text-emerald-400 cursor-pointer"
+            className="p-1 rounded-[6px] opacity-70 hover:opacity-100 cursor-pointer"
+            aria-label="Закрыть"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="mb-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-medium">
+        <div className="mb-4 p-3 rounded-[8px] bg-[#dc2626]/[0.08] dark:bg-[#e5484d]/[0.1] border border-[#dc2626]/20 dark:border-[#e5484d]/20 text-[#dc2626] dark:text-[#e5484d] text-xs font-medium">
           {errorMsg}
         </div>
       )}
@@ -397,14 +388,14 @@ export function PostComposer({
       <div className="space-y-5">
         {/* Title Input */}
         <div>
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Заголовок новости (для Telegram){' '}
-              {isTelegramSelected && <span className="text-sky-500">*</span>}
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Заголовок (для Telegram){' '}
+              {isTelegramSelected && <span className="text-[#0284c7] dark:text-[#0ea5e9]">*</span>}
             </label>
 
             <div
-              className="flex items-center gap-0.5 p-0.5 rounded-xl bg-zinc-100/80 dark:bg-[#1c1d23] border border-zinc-200/80 dark:border-[#33353e]"
+              className="flex items-center gap-1 p-1 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08]"
               role="group"
               aria-label="Масштаб заголовка"
             >
@@ -424,13 +415,13 @@ export function PostComposer({
                     notifyPreview({ level: id });
                   }}
                   title={label}
-                  className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                  className={`w-7 h-7 flex items-center justify-center rounded-[6px] transition-colors duration-150 cursor-pointer ${
                     titleLevel === id
-                      ? 'bg-zinc-200 dark:bg-[#32333e] text-zinc-900 dark:text-white font-bold'
-                      : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#2c2d36]'
+                      ? 'bg-white dark:bg-[#141415] text-[#171717] dark:text-[#ededed] border border-black/[0.08] dark:border-white/[0.08]'
+                      : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] border border-transparent'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               ))}
             </div>
@@ -443,26 +434,26 @@ export function PostComposer({
               setTitle(e.target.value);
               notifyPreview({ t: e.target.value });
             }}
-            placeholder="Короткий и емкий заголовок..."
-            className={`w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/10 transition-all shadow-2xs ${
+            placeholder="Заголовок новости"
+            className={`w-full px-4 py-2 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150 ${
               titleLevel === 'h1'
-                ? 'text-base font-bold'
+                ? 'text-base font-semibold'
                 : titleLevel === 'h2'
-                ? 'text-sm font-bold'
+                ? 'text-sm font-semibold'
                 : titleLevel === 'h3'
-                ? 'text-xs font-bold'
+                ? 'text-xs font-semibold'
                 : 'text-sm font-medium'
             }`}
           />
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
+          <p className="text-xs text-[#737373] dark:text-[#85858b] mt-1">
             В Threads заголовки не отображаются и не отправляются
           </p>
         </div>
 
         {/* TipTap Visual Editor */}
         <div>
-          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-            Текст новости <span className="text-sky-500">*</span>
+          <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2">
+            Текст новости <span className="text-[#0284c7] dark:text-[#0ea5e9]">*</span>
           </label>
           <TipTapEditor
             content={contentHtml}
@@ -476,69 +467,71 @@ export function PostComposer({
 
         {/* Threads Custom Text Accordion (shown only when > 500 chars or already set) */}
         {shouldShowThreadsCustomBlock && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/60 dark:bg-[#1c1d23] overflow-hidden transition-all shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setShowThreadsCustom(!showThreadsCustom)}
-            className="w-full flex items-center justify-between p-3.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <AtSign className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-              <span>Настроить отдельный текст для Threads</span>
-              <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
-                  threadsChars > 500
-                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold'
-                    : 'bg-zinc-200/80 dark:bg-[#2c2d36] text-zinc-600 dark:text-zinc-300'
-                }`}
-              >
-                {threadsChars}/500 знаков
-              </span>
-            </div>
-            {showThreadsCustom ? (
-              <ChevronUp className="w-4 h-4 text-zinc-400" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-zinc-400" />
-            )}
-          </button>
+          <div className="rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowThreadsCustom(!showThreadsCustom)}
+              className="w-full flex items-center justify-between p-4 text-xs font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <AtSign className="w-4 h-4" strokeWidth={1.5} />
+                <span>Отдельный текст для Threads</span>
+                <span
+                  className={`font-mono tabular-nums text-xs ${
+                    threadsChars > 500
+                      ? 'text-[#dc2626] dark:text-[#e5484d]'
+                      : 'text-[#737373] dark:text-[#85858b]'
+                  }`}
+                >
+                  {threadsChars}/500
+                </span>
+              </div>
+              {showThreadsCustom ? (
+                <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
 
-          {showThreadsCustom && (
-            <div className="p-3.5 border-t border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a]">
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-2">
-                Если включено, в Threads отправится этот текст вместо основного текста из редактора выше.
-              </p>
-              <textarea
-                rows={4}
-                value={threadsCustomText}
-                onChange={(e) => {
-                  setThreadsCustomText(e.target.value);
-                  notifyPreview({ threadsText: e.target.value });
-                }}
-                placeholder="Сокращенная версия для Threads (до 500 символов)..."
-                className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50"
-              />
-            </div>
-          )}
-        </div>
+            {showThreadsCustom && (
+              <div className="p-4 border-t border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b]">
+                <p className="text-xs text-[#737373] dark:text-[#85858b] mb-2">
+                  В Threads отправится этот текст вместо основного текста из редактора выше.
+                </p>
+                <textarea
+                  rows={4}
+                  value={threadsCustomText}
+                  onChange={(e) => {
+                    setThreadsCustomText(e.target.value);
+                    notifyPreview({ threadsText: e.target.value });
+                  }}
+                  placeholder="Сокращённая версия для Threads (до 500 символов)"
+                  className="w-full p-3 rounded-[8px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
+                />
+              </div>
+            )}
+          </div>
         )}
 
         {/* Media / Image Attachment */}
-        <div className="rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/60 dark:bg-[#1c1d23] p-3.5 shadow-2xs">
-          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
-            Изображение к публикации
+        <div className="rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] p-4">
+          <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-3">
+            Изображение
           </label>
 
           {mediaUrl ? (
-            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] shadow-2xs">
+            <div className="flex items-center gap-3 p-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={mediaUrl}
-                alt="Uploaded"
-                className="w-12 h-12 object-cover rounded-lg border border-zinc-200 dark:border-zinc-700"
+                alt="Загруженное изображение"
+                className="w-12 h-12 object-cover rounded-[6px] border border-black/[0.08] dark:border-white/[0.08]"
               />
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-zinc-800 dark:text-zinc-200 truncate">{mediaUrl}</p>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Файл прикреплен</span>
+                <p className="text-xs text-[#171717] dark:text-[#ededed] truncate font-mono">
+                  {mediaUrl}
+                </p>
+                <span className="text-xs text-[#16a34a] dark:text-[#4cc38a]">Прикреплено</span>
               </div>
               <button
                 type="button"
@@ -546,43 +539,42 @@ export function PostComposer({
                   setMediaUrl('');
                   notifyPreview({ media: '' });
                 }}
-                className="p-1.5 text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer"
-                title="Удалить картинку"
+                className="w-8 h-8 flex items-center justify-center rounded-[6px] text-[#737373] dark:text-[#85858b] hover:text-[#dc2626] dark:hover:text-[#e5484d] transition-colors duration-150 cursor-pointer"
+                title="Удалить изображение"
+                aria-label="Удалить изображение"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <label className="flex-1 cursor-pointer">
-                  <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-[#22232a] hover:bg-zinc-100 dark:hover:bg-[#2c2d36] transition-all text-xs font-medium text-zinc-700 dark:text-zinc-200 shadow-2xs">
-                    {isUploading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
-                    ) : (
-                      <Upload className="w-4 h-4 text-sky-500" />
-                    )}
-                    <span>{isUploading ? 'Загрузка...' : 'Загрузить с устройства'}</span>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                    disabled={isUploading}
-                  />
-                </label>
-              </div>
+              <label className="block cursor-pointer">
+                <div className="h-10 flex items-center justify-center gap-2 px-4 rounded-[8px] border border-dashed border-black/[0.16] dark:border-white/[0.16] bg-white dark:bg-[#19191b] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150 text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+                  {isUploading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                  ) : (
+                    <Upload className="w-4 h-4" strokeWidth={1.5} />
+                  )}
+                  <span>{isUploading ? 'Загрузка' : 'Загрузить файл'}</span>
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  disabled={isUploading}
+                />
+              </label>
 
               <input
                 type="url"
-                placeholder="Или вставьте прямую ссылку (https://...jpg)"
+                placeholder="Ссылка на изображение (https://...)"
                 value={mediaUrl}
                 onChange={(e) => {
                   setMediaUrl(e.target.value);
                   notifyPreview({ media: e.target.value });
                 }}
-                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#22232a] border border-zinc-200 dark:border-[#33353e] text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-sky-500/50"
+                className="w-full h-9 px-3 rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] text-xs text-[#171717] dark:text-[#ededed] placeholder-[#737373] dark:placeholder-[#85858b] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9] transition-colors duration-150"
               />
             </div>
           )}
@@ -590,22 +582,25 @@ export function PostComposer({
 
         {/* Dynamic Channels Selection */}
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Куда опубликовать ({channels.length > 0 ? `${selectedChannelIds.length} из ${channels.length}` : 'дефолтные'})
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label className="block text-xs font-medium text-[#525252] dark:text-[#a1a1a6]">
+              Каналы{' '}
+              <span className="font-mono tabular-nums text-[#737373] dark:text-[#85858b]">
+                {channels.length > 0 ? `${selectedChannelIds.length}/${channels.length}` : 'по умолчанию'}
+              </span>
             </label>
             <button
               type="button"
               onClick={onManageChannels}
-              className="text-xs text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
+              className="text-xs text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] flex items-center gap-1 font-medium transition-colors duration-150 cursor-pointer"
             >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>Настроить каналы и ключи</span>
+              <Settings2 className="w-4 h-4" strokeWidth={1.5} />
+              <span>Настроить</span>
             </button>
           </div>
 
           {channels.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {channels.map((ch) => {
                 const isSelected = selectedChannelIds.includes(ch.id);
                 return (
@@ -613,75 +608,71 @@ export function PostComposer({
                     key={ch.id}
                     type="button"
                     onClick={() => toggleChannel(ch.id)}
-                    className={`flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`h-11 flex items-center gap-3 px-3 rounded-[8px] border text-left transition-colors duration-150 cursor-pointer ${
                       isSelected
-                        ? ch.platform === 'telegram'
-                          ? 'bg-sky-50/70 dark:bg-sky-500/10 border-sky-400 dark:border-sky-500/40 text-sky-950 dark:text-white shadow-2xs'
-                          : 'bg-zinc-100/80 dark:bg-zinc-100/10 border-zinc-400 dark:border-zinc-400/40 text-zinc-900 dark:text-white shadow-2xs'
-                        : 'bg-zinc-50/60 dark:bg-[#1c1d23] border-zinc-200 dark:border-[#33353e] text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
+                        ? 'bg-[#f4f4f5] dark:bg-[#232325] border-[#0284c7]/50 dark:border-[#0ea5e9]/50 text-[#171717] dark:text-[#ededed]'
+                        : 'bg-[#fafafa] dark:bg-[#141415] border-black/[0.08] dark:border-white/[0.08] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed]'
                     }`}
                   >
                     <div
-                      className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
+                      className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors duration-150 ${
                         isSelected
-                          ? ch.platform === 'telegram'
-                            ? 'bg-sky-500 border-sky-500 text-white'
-                            : 'bg-zinc-900 dark:bg-white border-zinc-900 dark:border-white text-white dark:text-zinc-900'
-                          : 'border-zinc-300 dark:border-zinc-600 bg-white dark:bg-[#1c1d23]'
+                          ? 'bg-[#0284c7] dark:bg-[#0ea5e9] border-[#0284c7] dark:border-[#0ea5e9] text-white'
+                          : 'border-black/[0.16] dark:border-white/[0.16] bg-white dark:bg-[#19191b]'
                       }`}
                     >
-                      {isSelected && <span className="text-[10px] font-bold">✓</span>}
+                      {isSelected && <Check className="w-3 h-3" strokeWidth={2} />}
                     </div>
 
                     <div className="flex items-center gap-2 min-w-0">
                       {ch.platform === 'telegram' ? (
-                        <Send className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                        <Send className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                       ) : (
-                        <AtSign className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300 shrink-0" />
+                        <AtSign className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                       )}
-                      <span className="text-xs font-semibold truncate">{ch.name}</span>
+                      <span className="text-xs font-medium truncate">{ch.name}</span>
                     </div>
                   </button>
                 );
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <label
-                className={`flex items-center gap-2.5 p-3 rounded-2xl border cursor-pointer transition-all ${
+                className={`h-11 flex items-center gap-3 px-3 rounded-[8px] border cursor-pointer transition-colors duration-150 ${
                   publishToTelegram
-                    ? 'bg-sky-50/70 dark:bg-sky-500/10 border-sky-400 dark:border-sky-500/40 text-sky-950 dark:text-white shadow-2xs'
-                    : 'bg-zinc-50/60 dark:bg-[#1c1d23] border-zinc-200 dark:border-[#33353e] text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    ? 'bg-[#f4f4f5] dark:bg-[#232325] border-[#0284c7]/50 dark:border-[#0ea5e9]/50 text-[#171717] dark:text-[#ededed]'
+                    : 'bg-[#fafafa] dark:bg-[#141415] border-black/[0.08] dark:border-white/[0.08] text-[#737373] dark:text-[#85858b]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={publishToTelegram}
                   onChange={(e) => setPublishToTelegram(e.target.checked)}
-                  className="w-4 h-4 rounded-md text-sky-500 bg-white dark:bg-[#1c1d23] border-zinc-300 dark:border-zinc-700 focus:ring-0"
+                  className="w-4 h-4 rounded-[4px] accent-[#0284c7]"
                 />
                 <div className="flex items-center gap-2">
-                  <Send className="w-4 h-4 text-sky-500" />
-                  <span className="text-xs font-semibold">Telegram-канал</span>
+                  <Send className="w-4 h-4" strokeWidth={1.5} />
+                  <span className="text-xs font-medium">Telegram</span>
                 </div>
               </label>
 
               <label
-                className={`flex items-center gap-2.5 p-3 rounded-2xl border cursor-pointer transition-all ${
+                className={`h-11 flex items-center gap-3 px-3 rounded-[8px] border cursor-pointer transition-colors duration-150 ${
                   publishToThreads
-                    ? 'bg-zinc-100/80 dark:bg-zinc-100/10 border-zinc-400 dark:border-zinc-400/40 text-zinc-900 dark:text-white shadow-2xs'
-                    : 'bg-zinc-50/60 dark:bg-[#1c1d23] border-zinc-200 dark:border-[#33353e] text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    ? 'bg-[#f4f4f5] dark:bg-[#232325] border-[#0284c7]/50 dark:border-[#0ea5e9]/50 text-[#171717] dark:text-[#ededed]'
+                    : 'bg-[#fafafa] dark:bg-[#141415] border-black/[0.08] dark:border-white/[0.08] text-[#737373] dark:text-[#85858b]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={publishToThreads}
                   onChange={(e) => setPublishToThreads(e.target.checked)}
-                  className="w-4 h-4 rounded-md text-zinc-800 dark:text-zinc-200 bg-white dark:bg-[#1c1d23] border-zinc-300 dark:border-zinc-700 focus:ring-0"
+                  className="w-4 h-4 rounded-[4px] accent-[#0284c7]"
                 />
                 <div className="flex items-center gap-2">
-                  <AtSign className="w-4 h-4 text-zinc-800 dark:text-zinc-200" />
-                  <span className="text-xs font-semibold">Threads-аккаунт</span>
+                  <AtSign className="w-4 h-4" strokeWidth={1.5} />
+                  <span className="text-xs font-medium">Threads</span>
                 </div>
               </label>
             </div>
@@ -690,8 +681,9 @@ export function PostComposer({
 
         {/* Schedule Time via Interactive Popover */}
         <div>
-          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-sky-500" /> Дата и время выхода
+          <label className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] mb-2 flex items-center gap-2">
+            <Clock className="w-4 h-4" strokeWidth={1.5} />
+            Дата и время выхода
           </label>
 
           <DateTimePicker
@@ -707,12 +699,12 @@ export function PostComposer({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit(false)}
-            className="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-xs shadow-md shadow-sky-500/20 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+            className="flex-1 h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415] font-medium text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
             ) : (
-              <Calendar className="w-4 h-4" />
+              <Calendar className="w-4 h-4" strokeWidth={1.5} />
             )}
             <span>{editingPost ? 'Сохранить изменения' : 'Запланировать'}</span>
           </button>
@@ -721,10 +713,10 @@ export function PostComposer({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit(true)}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-200 dark:border-[#33353e] transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-2xs"
-            title="Опубликовать в каналы прямо сейчас без ожидания"
+            className="h-10 flex items-center justify-center gap-2 px-5 rounded-[8px] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] text-[#171717] dark:text-[#ededed] text-xs font-medium border border-black/[0.08] dark:border-white/[0.08] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 disabled:opacity-50 cursor-pointer"
+            title="Опубликовать сразу без ожидания"
           >
-            <Rocket className="w-3.5 h-3.5 text-amber-500" />
+            <Send className="w-4 h-4" strokeWidth={1.5} />
             <span>Опубликовать сейчас</span>
           </button>
         </div>

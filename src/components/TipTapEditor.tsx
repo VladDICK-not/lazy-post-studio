@@ -63,7 +63,7 @@ interface TipTapEditorProps {
 export function TipTapEditor({
   content,
   onChange,
-  placeholder = 'Напишите или вставьте текст новости...',
+  placeholder = 'Текст новости',
 }: TipTapEditorProps) {
   const editor = useEditor({
     extensions: [
@@ -77,7 +77,7 @@ export function TipTapEditor({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-sky-600 dark:text-sky-400 underline cursor-pointer font-medium',
+          class: 'text-[#0284c7] dark:text-[#0ea5e9] underline cursor-pointer font-medium',
         },
       }),
       Placeholder.configure({
@@ -88,7 +88,7 @@ export function TipTapEditor({
     editorProps: {
       attributes: {
         class:
-          'focus:outline-none p-4 min-h-[160px] text-zinc-800 dark:text-zinc-100 text-sm leading-relaxed',
+          'focus:outline-none p-4 min-h-[160px] text-[#171717] dark:text-[#ededed] text-sm leading-relaxed',
       },
     },
     onUpdate: ({ editor }) => {
@@ -107,7 +107,7 @@ export function TipTapEditor({
   const setLink = () => {
     if (!editor) return;
     const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('Введите URL ссылки:', previousUrl);
+    const url = window.prompt('URL ссылки:', previousUrl);
 
     if (url === null) return;
     if (url === '') {
@@ -120,28 +120,28 @@ export function TipTapEditor({
 
   if (!editor) {
     return (
-      <div className="w-full h-44 rounded-2xl bg-zinc-50 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] animate-pulse" />
+      <div className="w-full h-44 rounded-xl bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08]" />
     );
   }
 
   const btnClass = (active: boolean) =>
-    `p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+    `w-8 h-8 flex items-center justify-center rounded-[6px] transition-colors duration-150 cursor-pointer ${
       active
-        ? 'bg-zinc-200 dark:bg-[#32333e] text-zinc-900 dark:text-white font-bold'
-        : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#2c2d36]'
+        ? 'bg-[#e4e4e7] dark:bg-[#323236] text-[#171717] dark:text-[#ededed]'
+        : 'text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]'
     }`;
 
   return (
-    <div className="w-full rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/50 dark:bg-[#1c1d23] overflow-hidden focus-within:border-sky-500/50 dark:focus-within:border-sky-500/50 focus-within:ring-2 focus-within:ring-sky-500/10 transition-all shadow-2xs">
+    <div className="w-full rounded-xl border border-black/[0.08] dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#141415] overflow-hidden focus-within:border-[#0284c7] dark:focus-within:border-[#0ea5e9] transition-colors duration-150">
       {/* Editor Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-zinc-200/80 dark:border-[#33353e] bg-zinc-100/60 dark:bg-[#22232a]">
+      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-black/[0.08] dark:border-white/[0.08] bg-[#f4f4f5] dark:bg-[#232325]">
         <button
           type="button"
           onClick={() => editor.chain().focus().setParagraph().run()}
           className={btnClass(editor.isActive('paragraph'))}
           title="Обычный текст"
         >
-          <Type className="w-3.5 h-3.5" />
+          <Type className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -150,7 +150,7 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('heading', { level: 2 }))}
           title="Подзаголовок H2"
         >
-          <Heading2 className="w-3.5 h-3.5" />
+          <Heading2 className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -159,18 +159,18 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('heading', { level: 3 }))}
           title="Подзаголовок H3"
         >
-          <Heading3 className="w-3.5 h-3.5" />
+          <Heading3 className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-[1px] h-4 bg-zinc-200 dark:bg-[#33353e] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={btnClass(editor.isActive('bold'))}
-          title="Жирный шрифт"
+          title="Жирный"
         >
-          <Bold className="w-3.5 h-3.5" />
+          <Bold className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -179,25 +179,25 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('italic'))}
           title="Курсив"
         >
-          <Italic className="w-3.5 h-3.5" />
+          <Italic className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           className={btnClass(editor.isActive('underline'))}
-          title="Подчеркнутый"
+          title="Подчёркнутый"
         >
-          <UnderlineIcon className="w-3.5 h-3.5" />
+          <UnderlineIcon className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
           className={btnClass(editor.isActive('strike'))}
-          title="Зачеркнутый"
+          title="Зачёркнутый"
         >
-          <Strikethrough className="w-3.5 h-3.5" />
+          <Strikethrough className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -206,10 +206,10 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('spoiler'))}
           title="Спойлер (Telegram)"
         >
-          <EyeOff className="w-3.5 h-3.5" />
+          <EyeOff className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-[1px] h-4 bg-zinc-200 dark:bg-[#33353e] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
 
         <button
           type="button"
@@ -217,7 +217,7 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('code'))}
           title="Моноширинный код"
         >
-          <Code className="w-3.5 h-3.5" />
+          <Code className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -226,22 +226,18 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('codeBlock'))}
           title="Блок кода"
         >
-          <SquareCode className="w-3.5 h-3.5" />
+          <SquareCode className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-[1px] h-4 bg-zinc-200 dark:bg-[#33353e] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
 
         <button
           type="button"
           onClick={setLink}
-          className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-            editor.isActive('link')
-              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium'
-              : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#2c2d36]'
-          }`}
-          title="Вставить ссылку"
+          className={btnClass(editor.isActive('link'))}
+          title="Ссылка"
         >
-          <LinkIcon className="w-3.5 h-3.5" />
+          <LinkIcon className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -250,7 +246,7 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('bulletList'))}
           title="Маркированный список"
         >
-          <List className="w-3.5 h-3.5" />
+          <List className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -259,7 +255,7 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('orderedList'))}
           title="Нумерованный список"
         >
-          <ListOrdered className="w-3.5 h-3.5" />
+          <ListOrdered className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -268,7 +264,7 @@ export function TipTapEditor({
           className={btnClass(editor.isActive('blockquote'))}
           title="Цитата"
         >
-          <Quote className="w-3.5 h-3.5" />
+          <Quote className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -277,18 +273,18 @@ export function TipTapEditor({
           className={btnClass(false)}
           title="Разделитель"
         >
-          <Minus className="w-3.5 h-3.5" />
+          <Minus className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
-        <div className="w-[1px] h-4 bg-zinc-200 dark:bg-[#33353e] mx-1" />
+        <div className="w-px h-4 bg-black/[0.08] dark:bg-white/[0.08] mx-1" />
 
         <button
           type="button"
           onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-[#2c2d36] transition-colors cursor-pointer"
+          className={btnClass(false)}
           title="Очистить форматирование"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
 

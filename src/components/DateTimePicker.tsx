@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 interface DateTimePickerProps {
-  value: string; // ISO or 'YYYY-MM-DDTHH:mm'
+  value: string;
   onChange: (val: string) => void;
   onQuickPreset: (minutes: number, hour?: number) => void;
 }
@@ -36,15 +36,12 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Parse current selected date
   const selectedDate = value ? new Date(value) : new Date();
   const validDate = isNaN(selectedDate.getTime()) ? new Date() : selectedDate;
 
-  // Calendar navigation state
   const [viewYear, setViewYear] = useState(validDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(validDate.getMonth());
 
-  // Local time state
   const [hours, setHours] = useState(
     validDate.getHours().toString().padStart(2, '0')
   );
@@ -61,7 +58,6 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
     setMinutes(vDate.getMinutes().toString().padStart(2, '0'));
   }, [value]);
 
-  // Close popup on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -79,7 +75,6 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
     };
   }, [isOpen]);
 
-  // Navigate months
   const prevMonth = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (viewMonth === 0) {
@@ -106,7 +101,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
   const getFirstDayOfWeek = (year: number, month: number) => {
     const day = new Date(year, month, 1).getDay();
-    return day === 0 ? 6 : day - 1; // Mon=0 ... Sun=6
+    return day === 0 ? 6 : day - 1;
   };
 
   const daysInCurrentMonth = getDaysInMonth(viewYear, viewMonth);
@@ -129,7 +124,6 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
     onChange(newDate.toISOString());
   };
 
-  // Friendly human format
   const formatDisplay = () => {
     try {
       const d = value ? new Date(value) : new Date();
@@ -162,84 +156,73 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-zinc-50 hover:bg-zinc-100/90 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] border border-zinc-200 dark:border-[#33353e] text-zinc-800 dark:text-zinc-100 transition-all shadow-2xs group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+        className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#171717] dark:text-[#ededed] transition-colors duration-150 text-left cursor-pointer focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <CalendarIcon className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] flex items-center justify-center shrink-0">
+            <CalendarIcon className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <p className="text-xs text-[#737373] dark:text-[#85858b]">
               Запланировано на
             </p>
-            <p className="text-sm font-semibold text-zinc-900 dark:text-white font-mono tracking-tight">
+            <p className="text-sm font-medium text-[#171717] dark:text-[#ededed] font-mono tabular-nums">
               {formatDisplay()}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-200">
-          <span className="text-[11px] font-medium hidden sm:inline">Изменить дату</span>
-          <Clock className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-xs text-[#737373] dark:text-[#85858b]">
+          <span className="hidden sm:inline">Изменить</span>
+          <Clock className="w-4 h-4" strokeWidth={1.5} />
         </div>
       </button>
 
       {/* Quick Presets */}
-      <div className="flex flex-wrap gap-2 mt-2.5">
-        <button
-          type="button"
-          onClick={() => onQuickPreset(30)}
-          className="text-xs px-3 py-1.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] border border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-all shadow-2xs font-medium cursor-pointer"
-        >
-          +30 мин
-        </button>
-        <button
-          type="button"
-          onClick={() => onQuickPreset(60)}
-          className="text-xs px-3 py-1.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] border border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-all shadow-2xs font-medium cursor-pointer"
-        >
-          +1 час
-        </button>
-        <button
-          type="button"
-          onClick={() => onQuickPreset(180)}
-          className="text-xs px-3 py-1.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] border border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-all shadow-2xs font-medium cursor-pointer"
-        >
-          +3 часа
-        </button>
-        <button
-          type="button"
-          onClick={() => onQuickPreset(0, 10)}
-          className="text-xs px-3 py-1.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-[#1c1d23] dark:hover:bg-[#25262e] border border-zinc-200 dark:border-[#33353e] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-all shadow-2xs font-medium cursor-pointer"
-        >
-          Завтра в 10:00
-        </button>
+      <div className="flex flex-wrap gap-2 mt-2">
+        {[
+          { label: '+30 мин', minutes: 30 },
+          { label: '+1 час', minutes: 60 },
+          { label: '+3 часа', minutes: 180 },
+          { label: 'Завтра в 10:00', minutes: 0, hour: 10 },
+        ].map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => onQuickPreset(preset.minutes, preset.hour)}
+            className="h-8 text-xs px-3 rounded-[8px] bg-[#fafafa] hover:bg-[#f4f4f5] dark:bg-[#141415] dark:hover:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 font-medium cursor-pointer"
+          >
+            {preset.label}
+          </button>
+        ))}
       </div>
 
-      {/* Floating Interactive Popover (Opens UPWARDS above the field to stay inside page bounds) */}
+      {/* Floating Interactive Popover */}
       {isOpen && (
-        <div className="absolute bottom-full left-0 mb-3 z-50 w-full sm:w-80 rounded-3xl border border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a] p-4 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="absolute bottom-full left-0 mb-2 z-50 w-full sm:w-80 rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
           {/* Month Header Navigation */}
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-sm font-bold text-zinc-900 dark:text-white">
+            <span className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
               {MONTHS_RU[viewMonth]} {viewYear}
             </span>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={prevMonth}
-                className="p-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-[#2c2d36] text-zinc-500 dark:text-zinc-400 transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-[6px] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
                 title="Предыдущий месяц"
+                aria-label="Предыдущий месяц"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
               </button>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="p-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-[#2c2d36] text-zinc-500 dark:text-zinc-400 transition-colors cursor-pointer"
+                className="w-7 h-7 flex items-center justify-center rounded-[6px] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
                 title="Следующий месяц"
+                aria-label="Следующий месяц"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
@@ -249,7 +232,7 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
             {DAYS_RU.map((day) => (
               <span
                 key={day}
-                className="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 py-1"
+                className="text-xs font-medium text-[#737373] dark:text-[#85858b] py-1"
               >
                 {day}
               </span>
@@ -258,12 +241,10 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
 
           {/* Days Grid */}
           <div className="grid grid-cols-7 gap-1 text-center mb-4">
-            {/* Blank offset days */}
             {Array.from({ length: firstDay }).map((_, i) => (
               <div key={`blank-${i}`} className="h-8" />
             ))}
 
-            {/* Days in Month */}
             {Array.from({ length: daysInCurrentMonth }).map((_, i) => {
               const day = i + 1;
               const selected = isSelected(day);
@@ -274,17 +255,17 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
                   key={day}
                   type="button"
                   onClick={() => handleSelectDay(day)}
-                  className={`h-8 rounded-xl text-xs font-medium transition-all relative flex items-center justify-center cursor-pointer ${
+                  className={`h-8 rounded-[6px] text-xs font-mono tabular-nums font-medium transition-colors duration-150 relative flex items-center justify-center cursor-pointer ${
                     selected
-                      ? 'bg-sky-500 text-white font-bold shadow-md shadow-sky-500/30'
+                      ? 'bg-[#0284c7] dark:bg-[#0ea5e9] text-white'
                       : isCurrentDay
-                      ? 'bg-sky-500/10 text-sky-600 font-bold dark:bg-sky-500/20 dark:text-sky-400'
-                      : 'hover:bg-zinc-100 dark:hover:bg-[#2c2d36] text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-[#f4f4f5] dark:bg-[#232325] text-[#0284c7] dark:text-[#0ea5e9]'
+                      : 'hover:bg-[#f4f4f5] dark:hover:bg-[#232325] text-[#525252] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed]'
                   }`}
                 >
                   {day}
                   {isCurrentDay && !selected && (
-                    <span className="w-1 h-1 rounded-full bg-sky-500 absolute bottom-1" />
+                    <span className="w-1 h-1 rounded-full bg-[#0284c7] dark:bg-[#0ea5e9] absolute bottom-1" />
                   )}
                 </button>
               );
@@ -292,12 +273,13 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
           </div>
 
           {/* Time Picker Controls */}
-          <div className="pt-3 border-t border-zinc-100 dark:border-[#33353e]">
+          <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-sky-500" /> Время публикации
+              <span className="text-xs font-medium text-[#525252] dark:text-[#a1a1a6] flex items-center gap-2">
+                <Clock className="w-4 h-4" strokeWidth={1.5} />
+                Время
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <input
                   type="number"
                   min="0"
@@ -307,9 +289,9 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
                     const val = e.target.value.padStart(2, '0').slice(-2);
                     handleTimeChange(val, minutes);
                   }}
-                  className="w-12 text-center py-1 rounded-lg bg-zinc-100 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] font-mono text-xs font-bold text-zinc-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="w-12 h-8 text-center rounded-[6px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] font-mono tabular-nums text-xs font-medium text-[#171717] dark:text-[#ededed] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
                 />
-                <span className="font-bold text-zinc-400">:</span>
+                <span className="font-mono text-[#737373] dark:text-[#85858b]">:</span>
                 <input
                   type="number"
                   min="0"
@@ -319,22 +301,22 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
                     const val = e.target.value.padStart(2, '0').slice(-2);
                     handleTimeChange(hours, val);
                   }}
-                  className="w-12 text-center py-1 rounded-lg bg-zinc-100 dark:bg-[#1c1d23] border border-zinc-200 dark:border-[#33353e] font-mono text-xs font-bold text-zinc-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="w-12 h-8 text-center rounded-[6px] bg-[#fafafa] dark:bg-[#141415] border border-black/[0.08] dark:border-white/[0.08] font-mono tabular-nums text-xs font-medium text-[#171717] dark:text-[#ededed] focus:outline-none focus:border-[#0284c7] dark:focus:border-[#0ea5e9]"
                 />
               </div>
             </div>
 
             {/* Quick Minute Chips */}
-            <div className="grid grid-cols-4 gap-1.5 mb-3">
+            <div className="grid grid-cols-4 gap-1 mb-3">
               {['00', '15', '30', '45'].map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => handleTimeChange(hours, m)}
-                  className={`py-1 text-[11px] rounded-lg border font-mono transition-colors cursor-pointer ${
+                  className={`h-7 text-xs rounded-[6px] border font-mono tabular-nums transition-colors duration-150 cursor-pointer ${
                     minutes === m
-                      ? 'bg-sky-500/10 border-sky-500/40 text-sky-600 font-bold dark:bg-sky-500/20 dark:text-sky-400'
-                      : 'border-zinc-200 dark:border-[#33353e] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#2c2d36]'
+                      ? 'bg-[#f4f4f5] dark:bg-[#232325] border-[#0284c7]/50 dark:border-[#0ea5e9]/50 text-[#171717] dark:text-[#ededed]'
+                      : 'border-black/[0.08] dark:border-white/[0.08] text-[#737373] dark:text-[#85858b] hover:bg-[#f4f4f5] dark:hover:bg-[#232325]'
                   }`}
                 >
                   :{m}
@@ -346,9 +328,9 @@ export function DateTimePicker({ value, onChange, onQuickPreset }: DateTimePicke
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold shadow-md active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full h-9 flex items-center justify-center gap-2 px-3 rounded-[8px] bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415] text-xs font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check className="w-4 h-4" strokeWidth={1.5} />
               <span>Применить дату</span>
             </button>
           </div>

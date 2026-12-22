@@ -9,9 +9,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
+        "2xl": "1rem",
+        "3xl": "1.5rem",
       },
     },
   },

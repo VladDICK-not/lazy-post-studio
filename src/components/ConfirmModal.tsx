@@ -27,44 +27,39 @@ export function ConfirmModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="w-full max-w-sm rounded-3xl border border-zinc-200 dark:border-[#33353e] bg-white dark:bg-[#22232a] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/75 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#19191b] p-6">
         <div className="flex items-start justify-between mb-4">
-          <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
-              isDanger
-                ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400'
-                : 'bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400'
-            }`}
-          >
+          <div className="w-9 h-9 rounded-[8px] bg-[#f4f4f5] dark:bg-[#232325] border border-black/[0.08] dark:border-white/[0.08] flex items-center justify-center text-[#525252] dark:text-[#a1a1a6]">
             {isDanger ? (
-              <Trash2 className="w-5 h-5" />
+              <Trash2 className="w-4 h-4 text-[#dc2626] dark:text-[#e5484d]" strokeWidth={1.5} />
             ) : (
-              <AlertTriangle className="w-5 h-5" />
+              <AlertTriangle className="w-4 h-4" strokeWidth={1.5} />
             )}
           </div>
 
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#2c2d36] transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-[8px] text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] hover:bg-[#f4f4f5] dark:hover:bg-[#232325] transition-colors duration-150 cursor-pointer"
+            aria-label="Закрыть"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white mb-1.5">
+        <h3 className="text-sm font-medium text-[#171717] dark:text-[#ededed] mb-1">
           {title}
         </h3>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
+        <p className="text-xs text-[#737373] dark:text-[#85858b] leading-5 mb-6">
           {description}
         </p>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="py-2.5 px-4 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1c1d23] dark:hover:bg-[#282932] border border-zinc-200 dark:border-[#33353e] transition-all cursor-pointer"
+            className="h-9 px-4 rounded-[8px] text-xs font-medium text-[#525252] dark:text-[#a1a1a6] bg-[#f4f4f5] hover:bg-[#e8e8ea] dark:bg-[#232325] dark:hover:bg-[#2c2c2f] border border-black/[0.08] dark:border-white/[0.08] transition-colors duration-150 cursor-pointer"
           >
             {cancelText}
           </button>
@@ -72,10 +67,10 @@ export function ConfirmModal({
           <button
             type="button"
             onClick={onConfirm}
-            className={`py-2.5 px-4 rounded-xl text-xs font-semibold text-white transition-all shadow-md active:scale-[0.98] cursor-pointer ${
+            className={`h-9 px-4 rounded-[8px] text-xs font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer ${
               isDanger
-                ? 'bg-rose-500 hover:bg-rose-600 shadow-rose-500/20'
-                : 'bg-sky-500 hover:bg-sky-600 shadow-sky-500/20'
+                ? 'bg-[#dc2626] hover:bg-[#b91c1c] dark:bg-[#e5484d] dark:hover:bg-[#dc3c42] text-white'
+                : 'bg-[#171717] hover:bg-[#2a2a2a] text-[#fafafa] dark:bg-[#ededed] dark:hover:bg-white dark:text-[#141415]'
             }`}
           >
             {confirmText}
