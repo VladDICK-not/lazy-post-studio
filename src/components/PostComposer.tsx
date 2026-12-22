@@ -203,6 +203,18 @@ export function PostComposer({
         )
       : publishToTelegram;
 
+  const isThreadsSelected =
+    channels.length > 0
+      ? channels.some(
+          (c) => selectedChannelIds.includes(c.id) && c.platform === 'threads'
+        )
+      : publishToThreads;
+
+  const mainThreadsChars = getCharacterCount(formatForThreads(contentHtml));
+  const shouldShowThreadsCustomBlock =
+    isThreadsSelected &&
+    (mainThreadsChars > 500 || showThreadsCustom || Boolean(threadsCustomText.trim()));
+
   const handleSubmit = async (publishNow: boolean = false) => {
     const hasSelectedChannels =
       channels.length > 0
@@ -241,7 +253,10 @@ export function PostComposer({
         title: title.trim(),
         content_html: contentHtml,
         content_plain: contentPlain,
-        threads_custom_text: showThreadsCustom ? threadsCustomText : null,
+        threads_custom_text:
+          shouldShowThreadsCustomBlock && showThreadsCustom && threadsCustomText.trim()
+            ? threadsCustomText
+            : null,
         media_url: mediaUrl.trim() || null,
         scheduled_at: new Date(scheduledAt).toISOString(),
         publish_to_telegram: willPublishTelegram,
@@ -396,7 +411,8 @@ export function PostComposer({
           />
         </div>
 
-        {/* Threads Custom Text Accordion */}
+        {/* Threads Custom Text Accordion (shown only when > 500 chars or already set) */}
+        {shouldShowThreadsCustomBlock && (
         <div className="rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/60 dark:bg-[#1c1d23] overflow-hidden transition-all shadow-2xs">
           <button
             type="button"
@@ -441,6 +457,7 @@ export function PostComposer({
             </div>
           )}
         </div>
+        )}
 
         {/* Media / Image Attachment */}
         <div className="rounded-2xl border border-zinc-200 dark:border-[#33353e] bg-zinc-50/60 dark:bg-[#1c1d23] p-3.5 shadow-2xs">
