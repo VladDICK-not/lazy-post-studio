@@ -1,17 +1,37 @@
+import { createHmac, timingSafeEqual } from 'crypto';
 import { cookies } from 'next/headers';
 
 const SESSION_COOKIE_NAME = 'cps_session';
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 /**
  * Validates whether the provided password matches the ADMIN_PASSWORD.
+ * Fails closed when ADMIN_PASSWORD is not configured.
  */
 export function verifyAdminPassword(password: string): boolean {
   const masterPassword = process.env.ADMIN_PASSWORD;
   if (!masterPassword) {
-    // If ADMIN_PASSWORD is not set, allow access with default password
-    return password === 'admin123';
+    console.error('[Auth] ADMIN_PASSWORD is not configured');
+    return false;
   }
-  return password === masterPassword;
+  return safeEqual(password, masterPassword);
+}
+
+/**
+ * Derives a deterministic HMAC-SHA256 session token from ADMIN_PASSWORD.
+ */
+export function getSessionToken(): string {
+  const masterPassword = process.env.ADMIN_PASSWORD;
+  if (!masterPassword) {
+    throw new Error('ADMIN_PASSWORD is not configured');
+  }
+  return createHmac('sha256', masterPassword).update('cps_session_v1').digest('hex');
 }
 
 /**
@@ -20,21 +40,10 @@ export function verifyAdminPassword(password: string): boolean {
 export function isRequestAuthenticated(): boolean {
   const cookieStore = cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const masterPassword = process.env.ADMIN_PASSWORD || 'admin123';
+  if (!sessionToken || !process.env.ADMIN_PASSWORD) return false;
 
-  if (!sessionToken) return false;
-  
-  // Verify token matches simple hash of password
-  const expectedToken = Buffer.from(`auth_${masterPassword}`).toString('base64');
-  return sessionToken === expectedToken;
-}
-
-/**
- * Sets session cookie for authenticated user.
- */
-export function getSessionToken(): string {
-  const masterPassword = process.env.ADMIN_PASSWORD || 'admin123';
-  return Buffer.from(`auth_${masterPassword}`).toString('base64');
+  const expectedToken = getSessionToken();
+  return safeEqual(sessionToken, expectedToken);
 }
 
 export { SESSION_COOKIE_NAME };
